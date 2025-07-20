@@ -1,0 +1,209 @@
+<style>
+  .hero {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    color: white;
+    padding: 4rem 0;
+    text-align: center;
+    border-radius: 20px;
+    margin-bottom: 3rem;
+  }
+  
+  .hero h1 {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+  
+  .hero p {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+  }
+  
+  .search-box {
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    gap: 1rem;
+  }
+  
+  .search-input {
+    flex: 1;
+    padding: 1rem;
+    border: none;
+    border-radius: 30px;
+    font-size: 1rem;
+  }
+  
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin: 3rem 0;
+  }
+  
+  .feature-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    text-align: center;
+    transition: transform 0.3s;
+  }
+  
+  .feature-card:hover {
+    transform: translateY(-5px);
+  }
+  
+  .feature-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+  
+  .categories-section {
+    margin: 4rem 0;
+  }
+  
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  
+  .category-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    text-decoration: none;
+    color: var(--text-color);
+    transition: all 0.3s;
+  }
+  
+  .category-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+  }
+  
+  .category-icon {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .section-title {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    color: var(--text-color);
+  }
+  
+  .cta-section {
+    background-color: var(--accent-color);
+    padding: 3rem;
+    border-radius: 20px;
+    text-align: center;
+    margin: 4rem 0;
+  }
+  
+  .cta-section h2 {
+    margin-bottom: 1rem;
+  }
+  
+  .btn-group {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+  }
+</style>
+
+<div class="hero">
+  <h1>우리 아이를 위한 유튜브 채널 찾기</h1>
+  <p>교육 전문가가 검증한 안전하고 유익한 유아 콘텐츠를 만나보세요</p>
+  
+  <%= form_with url: search_channels_path, method: :get, local: true, class: "search-box" do |f| %>
+    <%= f.text_field :q, placeholder: "채널명, 키워드로 검색...", class: "search-input" %>
+    <%= f.submit "검색", class: "btn btn-primary" %>
+  <% end %>
+</div>
+
+<section class="features">
+  <div class="feature-card">
+    <div class="feature-icon">✅</div>
+    <h3>전문가 검증</h3>
+    <p>교육 전문가들이 직접 검토하고 평가한 채널만을 추천합니다</p>
+  </div>
+  
+  <div class="feature-card">
+    <div class="feature-icon">👨‍👩‍👧‍👦</div>
+    <h3>부모 커뮤니티</h3>
+    <p>다른 부모님들의 경험과 리뷰를 공유하고 소통하세요</p>
+  </div>
+  
+  <div class="feature-card">
+    <div class="feature-icon">📊</div>
+    <h3>연령별 추천</h3>
+    <p>아이의 연령과 관심사에 맞는 맞춤형 채널을 추천받으세요</p>
+  </div>
+</section>
+
+<section class="categories-section">
+  <h2 class="section-title">인기 카테고리</h2>
+  <div class="category-grid">
+    <a href="#" class="category-card">
+      <div class="category-icon">📚</div>
+      <h4>동화책 읽기</h4>
+    </a>
+    
+    <a href="#" class="category-card">
+      <div class="category-icon">🔤</div>
+      <h4>한글 교육</h4>
+    </a>
+    
+    <a href="#" class="category-card">
+      <div class="category-icon">🌍</div>
+      <h4>영어 교육</h4>
+    </a>
+    
+    <a href="#" class="category-card">
+      <div class="category-icon">🎵</div>
+      <h4>동요</h4>
+    </a>
+    
+    <a href="#" class="category-card">
+      <div class="category-icon">🔢</div>
+      <h4>수학 놀이</h4>
+    </a>
+    
+    <a href="#" class="category-card">
+      <div class="category-icon">🔬</div>
+      <h4>과학 실험</h4>
+    </a>
+    
+    <a href="#" class="category-card">
+      <div class="category-icon">🎨</div>
+      <h4>미술 활동</h4>
+    </a>
+    
+    <a href="#" class="category-card">
+      <div class="category-icon">🏃</div>
+      <h4>체육 활동</h4>
+    </a>
+  </div>
+</section>
+
+<section class="cta-section">
+  <h2>지금 바로 시작하세요!</h2>
+  <p>우리 아이에게 맞는 교육 콘텐츠를 찾아 안전한 시청 환경을 만들어주세요</p>
+  
+  <div class="btn-group">
+    <% if user_signed_in? %>
+      <%= link_to "채널 둘러보기", channels_path, class: "btn btn-primary" %>
+      <%= link_to "커뮤니티 참여하기", community_posts_path, class: "btn btn-secondary" %>
+    <% else %>
+      <%= link_to "무료 회원가입", new_user_registration_path, class: "btn btn-primary" %>
+      <%= link_to "서비스 알아보기", about_path, class: "btn btn-secondary" %>
+    <% end %>
+  </div>
+</section>

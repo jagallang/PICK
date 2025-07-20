@@ -1,0 +1,25 @@
+[build]
+builder = "nixpacks"
+
+[deploy]
+healthcheckPath = "/up"
+healthcheckTimeout = 300
+restartPolicyType = "on_failure"
+
+[[services]]
+name = "pick-web"
+
+[services.source]
+repo = "your-github-username/pick"
+branch = "main"
+
+[services.variables]
+RAILS_ENV = "production"
+RAILS_SERVE_STATIC_FILES = "true"
+RAILS_LOG_TO_STDOUT = "true"
+FORCE_SSL = "true"
+
+# 이 값들은 Railway 대시보드에서 직접 설정하세요
+# YOUTUBE_API_KEY = "${{YOUTUBE_API_KEY}}"
+# DATABASE_URL = "${{DATABASE_URL}}"
+# REDIS_URL = "${{REDIS_URL}}"

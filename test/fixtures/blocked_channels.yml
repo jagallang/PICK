@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  child: one
+  channel: one
+  channel_youtube_id: MyString
+  reason: MyText
+  blocked_by: one
+  blocked_by_type: Blocked by
+
+two:
+  child: two
+  channel: two
+  channel_youtube_id: MyString
+  reason: MyText
+  blocked_by: two
+  blocked_by_type: Blocked by

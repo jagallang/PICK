@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "PICK - 유아 교육 유튜브 채널 추천" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="유아 교육에 적합한 유튜브 채널을 찾고, 비교하고, 추천받으세요. 부모님들의 리뷰와 전문가 분석을 통해 안전한 콘텐츠를 제공합니다.">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    
+    <style>
+      :root {
+        --primary-color: #FF6B6B;
+        --secondary-color: #4ECDC4;
+        --accent-color: #FFE66D;
+        --text-color: #2D3436;
+        --bg-color: #F8F9FA;
+      }
+      
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        line-height: 1.6;
+      }
+      
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      
+      .navbar {
+        background-color: white;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        padding: 1rem 0;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+      }
+      
+      .navbar-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      
+      .logo {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: var(--primary-color);
+        text-decoration: none;
+      }
+      
+      .nav-links {
+        display: flex;
+        gap: 2rem;
+        list-style: none;
+        align-items: center;
+      }
+      
+      .nav-links a {
+        color: var(--text-color);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s;
+      }
+      
+      .nav-links a:hover {
+        color: var(--primary-color);
+      }
+      
+      .btn {
+        padding: 0.5rem 1.5rem;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
+        display: inline-block;
+      }
+      
+      .btn-primary {
+        background-color: var(--primary-color);
+        color: white;
+      }
+      
+      .btn-primary:hover {
+        background-color: #FF5252;
+        transform: translateY(-2px);
+      }
+      
+      .btn-secondary {
+        background-color: var(--secondary-color);
+        color: white;
+      }
+      
+      .alert {
+        padding: 1rem;
+        margin: 1rem 0;
+        border-radius: 8px;
+        background-color: #E3F2FD;
+        border-left: 4px solid #2196F3;
+      }
+      
+      .notice {
+        color: #2196F3;
+      }
+      
+      .alert-danger {
+        background-color: #FFEBEE;
+        border-left-color: #F44336;
+        color: #F44336;
+      }
+      
+      main {
+        min-height: calc(100vh - 200px);
+        padding: 2rem 0;
+      }
+      
+      footer {
+        background-color: #2D3436;
+        color: white;
+        padding: 2rem 0;
+        margin-top: 4rem;
+        text-align: center;
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container navbar-content">
+        <%= link_to "PICK 🎯", root_path, class: "logo" %>
+        
+        <ul class="nav-links">
+          <li><%= link_to "채널 검색", search_path %></li>
+          <!-- <li><%= link_to "카테고리", categories_path %></li> -->
+          <li><%= link_to "커뮤니티", community_posts_path %></li>
+          
+          <% if user_signed_in? %>
+            <li><%= link_to "대시보드", current_user.children.any? ? parent_dashboard_index_path : root_path %></li>
+            <% if current_user&.admin? %>
+              <li><%= link_to "관리자", admin_root_path %></li>
+            <% end %>
+            <li>
+              <%= button_to "로그아웃", destroy_user_session_path, method: :delete, class: "btn btn-secondary" %>
+            </li>
+          <% else %>
+            <li><%= link_to "로그인", new_user_session_path, class: "btn btn-secondary" %></li>
+            <li><%= link_to "회원가입", new_user_registration_path, class: "btn btn-primary" %></li>
+          <% end %>
+        </ul>
+      </div>
+    </nav>
+    
+    <% if notice.present? %>
+      <div class="container">
+        <div class="alert notice"><%= notice %></div>
+      </div>
+    <% end %>
+    
+    <% if alert.present? %>
+      <div class="container">
+        <div class="alert alert-danger"><%= alert %></div>
+      </div>
+    <% end %>
+    
+    <main>
+      <div class="container">
+        <%= yield %>
+      </div>
+    </main>
+    
+    <footer>
+      <div class="container">
+        <p>&copy; 2025 PICK - 유아 교육 유튜브 채널 추천 플랫폼</p>
+        <p>
+          <%= link_to "서비스 소개", about_path, style: "color: white; margin: 0 10px;" %>
+          <%= link_to "개인정보처리방침", privacy_path, style: "color: white; margin: 0 10px;" %>
+          <%= link_to "이용약관", terms_path, style: "color: white; margin: 0 10px;" %>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

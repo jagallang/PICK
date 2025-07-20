@@ -1,0 +1,161 @@
+<div class="min-h-screen bg-gray-50">
+  <!-- 헤더 -->
+  <div class="bg-white shadow-sm border-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between py-4">
+        <div class="flex items-center space-x-4">
+          <%= link_to "← 대시보드", parent_dashboard_index_path(child_id: @child.id), 
+                      class: "text-gray-600 hover:text-gray-900" %>
+          <h1 class="text-2xl font-bold text-gray-900">
+            <%= @child.name %>의 안전 채널 관리
+          </h1>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- 채널 추가 섹션 -->
+    <div class="bg-white rounded-lg shadow mb-8">
+      <div class="p-6 border-b">
+        <h2 class="text-lg font-semibold text-gray-900">새 안전 채널 추가</h2>
+      </div>
+      <div class="p-6">
+        <form action="<%= parent_dashboard_add_allowed_channel_path %>" method="post" class="space-y-4">
+          <%= csrf_meta_tags %>
+          <input type="hidden" name="child_id" value="<%= @child.id %>">
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                YouTube 채널 URL 또는 ID
+              </label>
+              <input type="text" name="channel_identifier" 
+                     placeholder="예: https://youtube.com/@channelname 또는 채널ID"
+                     class="w-full border rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                추가 이유 (선택사항)
+              </label>
+              <input type="text" name="reason" 
+                     placeholder="예: 교육적인 과학 실험 콘텐츠"
+                     class="w-full border rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+          </div>
+          
+          <button type="submit" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors">
+            안전 채널로 추가
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 추천 채널 섹션 -->
+    <div class="bg-white rounded-lg shadow mb-8">
+      <div class="p-6 border-b">
+        <h2 class="text-lg font-semibold text-gray-900">PICK 추천 안전 채널</h2>
+        <p class="text-sm text-gray-600 mt-1">전문가가 검증한 교육 채널들입니다</p>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <% @recommended_channels.each do |channel| %>
+            <div class="border rounded-lg p-4 hover:shadow-md transition-shadow">
+              <div class="flex items-start justify-between">
+                <div class="flex-1">
+                  <h3 class="font-medium text-gray-900"><%= channel.name %></h3>
+                  <p class="text-sm text-gray-600 mt-1 line-clamp-2">
+                    <%= channel.description %>
+                  </p>
+                  <div class="flex items-center space-x-2 mt-2">
+                    <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                      <%= channel.language == 'ko' ? '한국어' : '영어' %>
+                    </span>
+                    <% if channel.categories.any? %>
+                      <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
+                        <%= channel.categories.first.name %>
+                      </span>
+                    <% end %>
+                    <span class="text-xs text-gray-500">
+                      평점 <%= channel.average_rating %>/5.0
+                    </span>
+                  </div>
+                </div>
+                <% unless @child.allowed_channels.exists?(channel_youtube_id: channel.youtube_channel_id) %>
+                  <form action="<%= parent_dashboard_add_allowed_channel_path %>" method="post" class="ml-4">
+                    <%= csrf_meta_tags %>
+                    <input type="hidden" name="child_id" value="<%= @child.id %>">
+                    <input type="hidden" name="channel_id" value="<%= channel.id %>">
+                    <input type="hidden" name="reason" value="PICK 추천 채널">
+                    <button type="submit" class="bg-green-100 text-green-700 px-3 py-1 rounded text-sm hover:bg-green-200">
+                      추가
+                    </button>
+                  </form>
+                <% else %>
+                  <span class="text-sm text-green-600 ml-4">✓ 추가됨</span>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- 현재 안전 채널 목록 -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-6 border-b">
+        <h2 class="text-lg font-semibold text-gray-900">
+          현재 안전 채널 (<%= @allowed_channels.count %>개)
+        </h2>
+      </div>
+      <div class="p-6">
+        <% if @allowed_channels.any? %>
+          <div class="space-y-4">
+            <% @allowed_channels.each do |allowed| %>
+              <div class="border rounded-lg p-4 hover:bg-gray-50">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                      <span class="text-xl">✅</span>
+                    </div>
+                    <div>
+                      <h3 class="font-medium text-gray-900">
+                        <% if allowed.channel %>
+                          <%= allowed.channel.name %>
+                        <% else %>
+                          <%= allowed.channel_youtube_id %>
+                        <% end %>
+                      </h3>
+                      <% if allowed.reason.present? %>
+                        <p class="text-sm text-gray-600"><%= allowed.reason %></p>
+                      <% end %>
+                      <p class="text-xs text-gray-500 mt-1">
+                        추가일: <%= allowed.created_at.strftime('%Y년 %m월 %d일') %>
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <form action="<%= parent_dashboard_remove_allowed_channel_path %>" method="post" 
+                        onsubmit="return confirm('정말 이 채널을 안전 목록에서 제거하시겠습니까?');">
+                    <%= csrf_meta_tags %>
+                    <input type="hidden" name="_method" value="delete">
+                    <input type="hidden" name="id" value="<%= allowed.id %>">
+                    <button type="submit" class="text-red-600 hover:text-red-800 text-sm">
+                      제거
+                    </button>
+                  </form>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-12">
+            <div class="text-5xl mb-4">🛡️</div>
+            <p class="text-gray-600">아직 추가된 안전 채널이 없습니다.</p>
+            <p class="text-sm text-gray-500 mt-2">위에서 채널을 추가해주세요.</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

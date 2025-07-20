@@ -1,0 +1,318 @@
+<div class="min-h-screen bg-gray-50">
+  <!-- 헤더 -->
+  <div class="bg-white shadow-sm border-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between py-4">
+        <div class="flex items-center space-x-4">
+          <%= link_to "← 대시보드", parent_dashboard_index_path(child_id: @child.id), 
+                      class: "text-gray-600 hover:text-gray-900" %>
+          <h1 class="text-2xl font-bold text-gray-900">
+            <%= @child.name %>의 상세 통계
+          </h1>
+        </div>
+        <div class="flex space-x-2">
+          <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700">
+            PDF 리포트 다운로드
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- 시청 시간 통계 -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">오늘</p>
+            <p class="text-2xl font-bold text-gray-900">
+              <%= format_duration(@today_watch_time) %>
+            </p>
+            <p class="text-xs text-gray-500 mt-1">
+              영상 <%= @watch_count_today %>개
+            </p>
+          </div>
+          <div class="text-3xl <%= @today_watch_time > 7200 ? 'text-red-500' : 'text-blue-500' %>">
+            📺
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">이번 주</p>
+            <p class="text-2xl font-bold text-gray-900">
+              <%= format_duration(@weekly_watch_time) %>
+            </p>
+            <p class="text-xs text-gray-500 mt-1">
+              일평균 <%= format_duration(@average_daily_time) %>
+            </p>
+          </div>
+          <div class="text-3xl text-green-500">📊</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">이번 달</p>
+            <p class="text-2xl font-bold text-gray-900">
+              <%= format_duration(@monthly_watch_time) %>
+            </p>
+            <p class="text-xs text-gray-500 mt-1">
+              목표: 월 60시간 이내
+            </p>
+          </div>
+          <div class="text-3xl text-purple-500">📅</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">전체 누적</p>
+            <p class="text-2xl font-bold text-gray-900">
+              <%= format_duration(@total_watch_time) %>
+            </p>
+            <p class="text-xs text-gray-500 mt-1">
+              가입 후 총 시청시간
+            </p>
+          </div>
+          <div class="text-3xl text-orange-500">⏱️</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+      <!-- 시간대별 시청 패턴 -->
+      <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b">
+          <h2 class="text-lg font-semibold text-gray-900">시간대별 시청 패턴</h2>
+          <p class="text-sm text-gray-600 mt-1">하루 중 YouTube를 가장 많이 시청하는 시간</p>
+        </div>
+        <div class="p-6">
+          <div class="h-64 relative">
+            <% if @daily_pattern && @daily_pattern.any? %>
+              <div class="absolute inset-0 flex items-end justify-between">
+                <% max_time = @daily_pattern.values.max || 1 %>
+                <% (0..23).each do |hour| %>
+                  <% minutes = @daily_pattern[hour] || 0 %>
+                  <div class="flex-1 mx-px">
+                    <div class="bg-blue-500 rounded-t hover:bg-blue-600 transition-colors cursor-pointer relative group"
+                         style="height: <%= (minutes.to_f / max_time * 100).round %>%"
+                         title="<%= hour %>시: <%= minutes %>분">
+                      <span class="absolute -top-6 left-1/2 transform -translate-x-1/2 text-xs text-gray-600 opacity-0 group-hover:opacity-100">
+                        <%= minutes %>분
+                      </span>
+                    </div>
+                    <% if hour % 3 == 0 %>
+                      <p class="text-xs text-center mt-1 text-gray-600"><%= hour %></p>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            <% else %>
+              <p class="text-gray-500 text-center pt-20">아직 충분한 데이터가 없습니다.</p>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- 카테고리별 시청 분포 -->
+      <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b">
+          <h2 class="text-lg font-semibold text-gray-900">카테고리별 시청 분포</h2>
+          <p class="text-sm text-gray-600 mt-1">어떤 종류의 콘텐츠를 선호하는지 확인</p>
+        </div>
+        <div class="p-6">
+          <% if @watch_by_category && @watch_by_category.any? %>
+            <div class="space-y-4">
+              <% total_time = @watch_by_category.values.sum %>
+              <% @watch_by_category.each do |category, time| %>
+                <% percentage = (time.to_f / total_time * 100).round %>
+                <div>
+                  <div class="flex justify-between items-center mb-1">
+                    <span class="text-sm font-medium text-gray-700"><%= category %></span>
+                    <span class="text-sm text-gray-500"><%= percentage %>% (<%= format_duration(time) %>)</span>
+                  </div>
+                  <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div class="bg-blue-600 h-2 rounded-full" style="width: <%= percentage %>%"></div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-gray-500 text-center py-8">아직 카테고리 데이터가 없습니다.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- 인기 채널 및 영상 -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+      <!-- 자주 시청하는 채널 -->
+      <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b">
+          <h2 class="text-lg font-semibold text-gray-900">자주 시청하는 채널 TOP 10</h2>
+        </div>
+        <div class="p-6">
+          <% if @top_channels && @top_channels.any? %>
+            <div class="space-y-3">
+              <% @top_channels.each_with_index do |(channel_id, channel_name), index| %>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                      <span class="text-sm font-medium"><%= index + 1 %></span>
+                    </div>
+                    <div>
+                      <p class="font-medium text-gray-900"><%= channel_name %></p>
+                      <p class="text-sm text-gray-500">ID: <%= channel_id %></p>
+                    </div>
+                  </div>
+                  <div class="flex space-x-2">
+                    <% if @child.is_channel_allowed?(channel_id) %>
+                      <span class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded">안전</span>
+                    <% elsif @child.is_channel_blocked?(channel_id) %>
+                      <span class="px-2 py-1 text-xs bg-red-100 text-red-800 rounded">차단됨</span>
+                    <% else %>
+                      <span class="px-2 py-1 text-xs bg-gray-100 text-gray-600 rounded">미분류</span>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-gray-500 text-center py-8">아직 시청 기록이 없습니다.</p>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- 최근 시청 영상 -->
+      <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b">
+          <h2 class="text-lg font-semibold text-gray-900">최근 시청 영상</h2>
+        </div>
+        <div class="p-6">
+          <% if @top_videos && @top_videos.any? %>
+            <div class="space-y-3">
+              <% @top_videos.each do |video| %>
+                <div class="flex items-start space-x-3 p-2 hover:bg-gray-50 rounded">
+                  <% if video.thumbnail_url %>
+                    <img src="<%= video.thumbnail_url %>" alt="" class="w-16 h-12 object-cover rounded">
+                  <% else %>
+                    <div class="w-16 h-12 bg-gray-200 rounded flex items-center justify-center">
+                      <span class="text-xl">🎬</span>
+                    </div>
+                  <% end %>
+                  <div class="flex-1">
+                    <p class="font-medium text-gray-900 text-sm line-clamp-2">
+                      <%= video.video_title %>
+                    </p>
+                    <p class="text-xs text-gray-500 mt-1">
+                      <%= video.channel_name %> • <%= video.duration_formatted %> • 
+                      <%= time_ago_in_words(video.watched_at) %>전
+                    </p>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-gray-500 text-center py-8">아직 시청 기록이 없습니다.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- 시청 습관 분석 -->
+    <div class="bg-white rounded-lg shadow mb-8">
+      <div class="p-6 border-b">
+        <h2 class="text-lg font-semibold text-gray-900">시청 습관 분석</h2>
+        <p class="text-sm text-gray-600 mt-1">자녀의 YouTube 이용 패턴에 대한 인사이트</p>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="text-center">
+            <div class="text-3xl mb-2">
+              <% if @average_daily_time > 7200 %>
+                😰
+              <% elsif @average_daily_time > 3600 %>
+                😐
+              <% else %>
+                😊
+              <% end %>
+            </div>
+            <h3 class="font-medium text-gray-900">시청 시간 평가</h3>
+            <p class="text-sm text-gray-600 mt-1">
+              <% if @average_daily_time > 7200 %>
+                하루 평균 시청 시간이 권장량(2시간)을 초과합니다. 시청 시간 제한을 설정해보세요.
+              <% elsif @average_daily_time > 3600 %>
+                적당한 수준의 시청 시간입니다. 콘텐츠 품질에 주의해주세요.
+              <% else %>
+                건강한 시청 습관을 유지하고 있습니다!
+              <% end %>
+            </p>
+          </div>
+          
+          <div class="text-center">
+            <div class="text-3xl mb-2">
+              <% safe_ratio = @child.allowed_channels.count.to_f / (@child.allowed_channels.count + @child.blocked_channels.count + 1) %>
+              <% if safe_ratio > 0.7 %>
+                🛡️
+              <% elsif safe_ratio > 0.3 %>
+                ⚠️
+              <% else %>
+                🚨
+              <% end %>
+            </div>
+            <h3 class="font-medium text-gray-900">콘텐츠 안전도</h3>
+            <p class="text-sm text-gray-600 mt-1">
+              안전 채널 <%= @child.allowed_channels.count %>개, 
+              차단 채널 <%= @child.blocked_channels.count %>개로 관리 중입니다.
+            </p>
+          </div>
+          
+          <div class="text-center">
+            <div class="text-3xl mb-2">📚</div>
+            <h3 class="font-medium text-gray-900">교육 콘텐츠 비율</h3>
+            <p class="text-sm text-gray-600 mt-1">
+              <% education_time = @watch_by_category&.fetch('교육', 0) || 0 %>
+              <% education_ratio = @total_watch_time > 0 ? (education_time.to_f / @total_watch_time * 100).round : 0 %>
+              전체 시청의 <%= education_ratio %>%가 교육 콘텐츠입니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 권장사항 -->
+    <div class="bg-blue-50 rounded-lg p-6">
+      <h3 class="font-semibold text-blue-900 mb-4">📋 자녀를 위한 권장사항</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h4 class="font-medium text-blue-800 mb-2">시청 습관 개선</h4>
+          <ul class="text-sm text-blue-700 space-y-1">
+            <% if @average_daily_time > 7200 %>
+              <li>• 하루 시청 시간을 2시간 이내로 제한하세요</li>
+            <% end %>
+            <% if @watch_count_today > 10 %>
+              <li>• 짧은 영상 여러 개보다 긴 교육 영상을 추천합니다</li>
+            <% end %>
+            <li>• 시청 후 내용에 대해 대화하는 시간을 가져보세요</li>
+            <li>• 교육적인 채널을 더 많이 구독해보세요</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-medium text-blue-800 mb-2">안전 관리</h4>
+          <ul class="text-sm text-blue-700 space-y-1">
+            <li>• Chrome 확장 프로그램을 설치하여 실시간 필터링을 활용하세요</li>
+            <li>• 새로운 채널 시청 시 함께 확인해보세요</li>
+            <li>• 부적절한 콘텐츠 발견 시 즉시 차단하세요</li>
+            <li>• 정기적으로 시청 기록을 검토하세요</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

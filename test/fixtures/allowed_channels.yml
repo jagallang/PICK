@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  child: one
+  channel: one
+  channel_youtube_id: MyString
+  reason: MyText
+  added_by: one
+  added_by_type: Added by
+
+two:
+  child: two
+  channel: two
+  channel_youtube_id: MyString
+  reason: MyText
+  added_by: two
+  added_by_type: Added by

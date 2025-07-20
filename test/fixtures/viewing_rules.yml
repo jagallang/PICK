@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  child: one
+  rule_type: 1
+  content: MyString
+  action: 1
+  priority: 1
+  enabled: false
+
+two:
+  child: two
+  rule_type: 1
+  content: MyString
+  action: 1
+  priority: 1
+  enabled: false

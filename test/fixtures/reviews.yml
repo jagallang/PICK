@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  channel: one
+  rating: 1
+  content: MyText
+  educational_score: 1
+  safety_score: 1
+  engagement_score: 1
+
+two:
+  user: two
+  channel: two
+  rating: 1
+  content: MyText
+  educational_score: 1
+  safety_score: 1
+  engagement_score: 1

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PICK 테스트 페이지</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-center mb-8">PICK 애플리케이션 테스트</h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- 메인 페이지 -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-bold mb-4">메인 대시보드</h2>
+                <p class="text-gray-600 mb-4">애플리케이션의 메인 페이지입니다.</p>
+                <a href="/" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                    메인 페이지로 이동
+                </a>
+            </div>
+
+            <!-- 채널 페이지 -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-bold mb-4">채널 목록</h2>
+                <p class="text-gray-600 mb-4">등록된 YouTube 채널들을 확인할 수 있습니다.</p>
+                <a href="/channels" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+                    채널 페이지로 이동
+                </a>
+            </div>
+
+            <!-- 커뮤니티 페이지 -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-bold mb-4">커뮤니티</h2>
+                <p class="text-gray-600 mb-4">다른 부모들과 소통하고 정보를 공유해보세요.</p>
+                <a href="/community_posts" class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600">
+                    커뮤니티로 이동
+                </a>
+            </div>
+
+            <!-- 검색 페이지 -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-bold mb-4">검색</h2>
+                <p class="text-gray-600 mb-4">YouTube 채널을 검색하고 분석해보세요.</p>
+                <a href="/search" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600">
+                    검색 페이지로 이동
+                </a>
+            </div>
+
+            <!-- 관리자 페이지 -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-bold mb-4">관리자</h2>
+                <p class="text-gray-600 mb-4">채널 승인 및 관리 기능입니다.</p>
+                <a href="/admin" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+                    관리자 페이지로 이동
+                </a>
+            </div>
+
+            <!-- API 테스트 -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-bold mb-4">API 테스트</h2>
+                <p class="text-gray-600 mb-4">API 엔드포인트를 테스트해보세요.</p>
+                <button onclick="testApi()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+                    API 테스트
+                </button>
+                <div id="apiResult" class="mt-4 text-sm"></div>
+            </div>
+        </div>
+
+        <div class="mt-8 bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold mb-4">시스템 정보</h2>
+            <ul class="space-y-2">
+                <li><strong>Ruby 버전:</strong> 3.4.4</li>
+                <li><strong>Rails 버전:</strong> 8.0.2</li>
+                <li><strong>데이터베이스:</strong> PostgreSQL</li>
+                <li><strong>상태:</strong> <span class="text-green-600">정상 작동</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        async function testApi() {
+            const result = document.getElementById('apiResult');
+            result.innerHTML = '테스트 중...';
+            
+            try {
+                const response = await fetch('/api/v1/channels/1');
+                if (response.ok) {
+                    const data = await response.json();
+                    result.innerHTML = '<div class="text-green-600">API 정상 작동</div>';
+                } else {
+                    result.innerHTML = '<div class="text-red-600">API 응답 오류: ' + response.status + '</div>';
+                }
+            } catch (error) {
+                result.innerHTML = '<div class="text-red-600">API 호출 실패: ' + error.message + '</div>';
+            }
+        }
+    </script>
+</body>
+</html>

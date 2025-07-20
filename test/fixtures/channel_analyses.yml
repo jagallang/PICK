@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  channel: one
+  educational_score: 1.5
+  safety_score: 1.5
+  engagement_score: 1.5
+  age_appropriateness: MyString
+  last_analyzed_at: 2025-07-20 13:36:48
+  analysis_data: 
+
+two:
+  channel: two
+  educational_score: 1.5
+  safety_score: 1.5
+  engagement_score: 1.5
+  age_appropriateness: MyString
+  last_analyzed_at: 2025-07-20 13:36:48
+  analysis_data: 

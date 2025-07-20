@@ -1,0 +1,21 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  youtube_channel_id: MyString
+  name: MyString
+  description: MyText
+  subscriber_count: 1
+  video_count: 1
+  language: MyString
+  thumbnail_url: MyString
+  status: 1
+
+two:
+  youtube_channel_id: MyString
+  name: MyString
+  description: MyText
+  subscriber_count: 1
+  video_count: 1
+  language: MyString
+  thumbnail_url: MyString
+  status: 1

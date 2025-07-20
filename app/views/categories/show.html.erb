@@ -1,0 +1,421 @@
+<% content_for :title, "#{@category.name} - PICK" %>
+
+<style>
+  .category-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    color: white;
+    padding: 3rem 0;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+  
+  .category-icon-large {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  
+  .category-title {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+  }
+  
+  .category-meta {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    margin-top: 2rem;
+  }
+  
+  .meta-item {
+    text-align: center;
+  }
+  
+  .meta-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 0.3rem;
+  }
+  
+  .meta-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+  }
+  
+  .filter-section {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+  }
+  
+  .filter-row {
+    display: flex;
+    gap: 1rem;
+    align-items: end;
+    flex-wrap: wrap;
+  }
+  
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .filter-group label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-color);
+  }
+  
+  .filter-group select {
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+  }
+  
+  .sort-buttons {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+  
+  .sort-btn {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--primary-color);
+    background: white;
+    color: var(--primary-color);
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+  }
+  
+  .sort-btn.active, .sort-btn:hover {
+    background: var(--primary-color);
+    color: white;
+  }
+  
+  .channels-section {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+  
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+  
+  .section-title {
+    font-size: 1.5rem;
+    color: var(--text-color);
+  }
+  
+  .channel-count {
+    color: #666;
+    font-size: 0.9rem;
+  }
+  
+  .channels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  
+  .channel-card {
+    background: var(--bg-color);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+    transition: all 0.3s;
+    text-decoration: none;
+    color: inherit;
+  }
+  
+  .channel-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+  }
+  
+  .channel-thumbnail {
+    width: 100%;
+    height: 150px;
+    background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    font-size: 2rem;
+  }
+  
+  .channel-info {
+    padding: 1.5rem;
+  }
+  
+  .channel-name {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    color: var(--text-color);
+  }
+  
+  .channel-description {
+    color: #666;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    margin-bottom: 1rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  .channel-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    color: #888;
+  }
+  
+  .channel-stats {
+    display: flex;
+    gap: 1rem;
+  }
+  
+  .channel-rating {
+    background: var(--accent-color);
+    color: var(--text-color);
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-weight: bold;
+  }
+  
+  .channel-categories {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+    flex-wrap: wrap;
+  }
+  
+  .category-tag {
+    background: var(--secondary-color);
+    color: white;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    text-decoration: none;
+  }
+  
+  .category-tag.current {
+    background: var(--primary-color);
+  }
+  
+  .no-channels {
+    text-align: center;
+    padding: 3rem;
+    color: #666;
+  }
+  
+  .no-channels-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+  }
+  
+  .pagination-wrapper {
+    margin-top: 2rem;
+    text-align: center;
+  }
+  
+  .breadcrumb {
+    margin-bottom: 2rem;
+  }
+  
+  .breadcrumb a {
+    color: var(--primary-color);
+    text-decoration: none;
+  }
+  
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<div class="breadcrumb">
+  <%= link_to "홈", root_path %> > 
+  <%= link_to "카테고리", categories_path %> > 
+  <strong><%= @category.name %></strong>
+</div>
+
+<div class="category-header">
+  <span class="category-icon-large">
+    <%= case @category.name
+        when /동화|책/ then "📚"
+        when /한글|글자/ then "🔤"  
+        when /영어/ then "🌍"
+        when /동요|음악/ then "🎵"
+        when /수학|숫자/ then "🔢"
+        when /과학|실험/ then "🔬"
+        when /미술|그림/ then "🎨"
+        when /체육|운동/ then "🏃"
+        when /요리/ then "👨‍🍳"
+        when /만들기|공작/ then "✂️"
+        else "📺"
+        end %>
+  </span>
+  
+  <h1 class="category-title"><%= @category.name %></h1>
+  
+  <p><%= @category.description.presence || "#{@category.name} 관련 검증된 교육 콘텐츠를 만나보세요" %></p>
+  
+  <div class="category-meta">
+    <div class="meta-item">
+      <span class="meta-number"><%= @channel_count %></span>
+      <span class="meta-label">검증된 채널</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-number">
+        <%= @category.channels.approved.joins(:videos).count %>
+      </span>
+      <span class="meta-label">총 영상</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-number">
+        <%= @category.channels.approved.joins(:reviews).count %>
+      </span>
+      <span class="meta-label">부모 리뷰</span>
+    </div>
+  </div>
+</div>
+
+<div class="filter-section">
+  <%= form_with url: category_path(@category), method: :get, local: true, class: "filter-form" do |f| %>
+    <div class="filter-row">
+      <div class="filter-group">
+        <%= f.label :language, "언어" %>
+        <%= f.select :language, 
+            options_for_select([
+              ["한국어", "korean"],
+              ["영어", "english"],
+              ["중국어", "chinese"],
+              ["일본어", "japanese"]
+            ], params[:language]), 
+            { prompt: "모든 언어" },
+            { class: "form-select" } %>
+      </div>
+      
+      <div class="filter-group">
+        <%= f.label :age_group, "연령대" %>
+        <%= f.select :age_group, 
+            options_for_select([
+              ["0-2세", "2"],
+              ["3-4세", "4"],
+              ["5-6세", "6"],
+              ["7-8세", "8"],
+              ["9세 이상", "10"]
+            ], params[:age_group]), 
+            { prompt: "모든 연령" },
+            { class: "form-select" } %>
+      </div>
+      
+      <%= f.submit "필터 적용", class: "btn btn-primary" %>
+      
+      <div class="sort-buttons">
+        <%= link_to "이름순", category_path(@category, sort: 'name'), 
+            class: "sort-btn #{'active' if params[:sort] == 'name' || params[:sort].blank?}" %>
+        <%= link_to "인기순", category_path(@category, sort: 'popular'), 
+            class: "sort-btn #{'active' if params[:sort] == 'popular'}" %>
+        <%= link_to "최신순", category_path(@category, sort: 'newest'), 
+            class: "sort-btn #{'active' if params[:sort] == 'newest'}" %>
+        <%= link_to "평점순", category_path(@category, sort: 'rating'), 
+            class: "sort-btn #{'active' if params[:sort] == 'rating'}" %>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<div class="channels-section">
+  <div class="section-header">
+    <h2 class="section-title">📺 채널 목록</h2>
+    <span class="channel-count">총 <%= @channels.total_count if @channels.respond_to?(:total_count) || @channels.count %>개 채널</span>
+  </div>
+  
+  <% if @channels.any? %>
+    <div class="channels-grid">
+      <% @channels.each do |channel| %>
+        <%= link_to channel_path(channel), class: "channel-card" do %>
+          <div class="channel-thumbnail">
+            <% if channel.thumbnail_url.present? %>
+              <%= image_tag channel.thumbnail_url, alt: channel.name %>
+            <% else %>
+              📺
+            <% end %>
+          </div>
+          
+          <div class="channel-info">
+            <h3 class="channel-name"><%= channel.name %></h3>
+            
+            <div class="channel-categories">
+              <% channel.categories.each do |category| %>
+                <span class="category-tag <%= 'current' if category == @category %>">
+                  <%= category.name %>
+                </span>
+              <% end %>
+            </div>
+            
+            <p class="channel-description">
+              <%= truncate(channel.description, length: 100) %>
+            </p>
+            
+            <div class="channel-meta">
+              <div class="channel-stats">
+                <span>👥 <%= number_with_delimiter(channel.subscriber_count || 0) %></span>
+                <span>🎥 <%= channel.videos.count %></span>
+                <span>⭐ <%= channel.average_rating.round(1) if channel.average_rating %></span>
+              </div>
+              
+              <% if channel.channel_analysis&.educational_score %>
+                <div class="channel-rating">
+                  <%= (channel.channel_analysis.educational_score * 20).round %>점
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+    
+    <div class="pagination-wrapper">
+      <%= paginate @channels if respond_to?(:paginate) %>
+    </div>
+  <% else %>
+    <div class="no-channels">
+      <div class="no-channels-icon">😔</div>
+      <h3>이 카테고리에는 아직 채널이 없습니다</h3>
+      <p>곧 새로운 채널이 추가될 예정입니다.</p>
+      <%= link_to "다른 카테고리 보기", categories_path, class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</div>
+
+<!-- 관련 카테고리 추천 -->
+<% if Category.where.not(id: @category.id).exists? %>
+  <div style="margin-top: 3rem; text-align: center;">
+    <h3>🔍 다른 카테고리도 둘러보세요</h3>
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem;">
+      <% Category.where.not(id: @category.id).limit(5).each do |category| %>
+        <%= link_to category.name, category_path(category), 
+            class: "btn btn-secondary", style: "margin: 0.2rem;" %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

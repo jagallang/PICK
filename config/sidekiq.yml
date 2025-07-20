@@ -1,0 +1,36 @@
+:concurrency: <%= ENV.fetch("SIDEKIQ_CONCURRENCY", 10) %>
+:timeout: 30
+:verbose: false
+:pidfile: tmp/pids/sidekiq.pid
+:logfile: log/sidekiq.log
+
+:redis:
+  url: <%= ENV.fetch("REDIS_URL", "redis://localhost:6379/0") %>
+
+:scheduler:
+  channel_analysis:
+    every: '1h'
+    class: ChannelAnalysisJob
+
+:queues:
+  - default
+  - mailers
+  - active_storage_analysis
+  - active_storage_purge
+  - action_mailbox_incineration
+  - action_mailbox_routing
+
+production:
+  :concurrency: <%= ENV.fetch("SIDEKIQ_CONCURRENCY", 20) %>
+  :redis:
+    url: <%= ENV.fetch("REDIS_URL", "redis://localhost:6379/0") %>
+
+development:
+  :concurrency: 5
+  :redis:
+    url: redis://localhost:6379/0
+
+test:
+  :concurrency: 1
+  :redis:
+    url: redis://localhost:6379/15

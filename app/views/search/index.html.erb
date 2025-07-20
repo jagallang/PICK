@@ -1,0 +1,677 @@
+<% content_for :title, "채널 검색" %>
+
+<!-- Custom Styles -->
+<style>
+  .gradient-bg {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+  
+  .glass-effect {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  
+  .category-card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+  }
+  
+  .category-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  }
+  
+  .search-card {
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  }
+  
+  .channel-card {
+    background: linear-gradient(145deg, #ffffff 0%, #fafbfc 100%);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+  }
+  
+  .channel-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+  }
+  
+  .btn-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    transition: all 0.3s ease;
+  }
+  
+  .btn-gradient:hover {
+    background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+    transform: translateY(-1px);
+  }
+  
+  .result-card {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+  }
+  
+  .result-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+  }
+  
+  .channel-item:hover,
+  .youtube-channel-item:hover {
+    transform: translateY(-1px);
+  }
+  
+  .action-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
+  }
+  
+  .score-badge {
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .score-badge::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.5s;
+  }
+  
+  .score-badge:hover::before {
+    left: 100%;
+  }
+  
+  .category-tag {
+    transition: all 0.3s ease;
+  }
+  
+  .category-tag:hover {
+    transform: scale(1.05);
+    background: linear-gradient(135deg, #3b82f6, #1e40af);
+    color: white;
+  }
+  
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  
+  .floating {
+    animation: float 3s ease-in-out infinite;
+  }
+</style>
+
+<div class="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+  <!-- Hero Section -->
+  <div class="gradient-bg relative overflow-hidden">
+    <div class="absolute inset-0 bg-black opacity-20"></div>
+    <div class="absolute inset-0">
+      <svg class="absolute bottom-0 w-full h-20" viewBox="0 0 1440 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill="white" fill-opacity="0.1" d="M0,96L40,112C80,128,160,160,240,160C320,160,400,128,480,133.3C560,139,640,181,720,186.7C800,192,880,160,960,133.3C1040,107,1120,85,1200,96C1280,107,1360,149,1400,170.7L1440,192L1440,320L1400,320C1360,320,1280,320,1200,320C1120,320,1040,320,960,320C880,320,800,320,720,320C640,320,560,320,480,320C400,320,320,320,240,320C160,320,80,320,40,320L0,320Z"></path>
+      </svg>
+    </div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="text-center">
+        <h1 class="text-4xl md:text-5xl font-bold text-white mb-6">
+          안전한 교육 채널을 찾아보세요
+          <span class="block text-2xl md:text-3xl mt-2 text-indigo-200">우리 아이에게 맞는 YouTube 콘텐츠</span>
+        </h1>
+        <p class="text-xl text-indigo-100 max-w-3xl mx-auto leading-relaxed">
+          전문가가 검증한 교육적이고 안전한 채널들을 실시간으로 발견하고, 
+          부모님이 직접 관리할 수 있는 스마트한 채널 검색 플랫폼입니다.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-10">
+
+    <!-- Main Layout: Sidebar + Content -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      
+      <!-- 왼쪽 카테고리 사이드바 -->
+      <div class="lg:col-span-1">
+        <div class="category-card rounded-2xl shadow-xl p-8 lg:sticky lg:top-4 mb-8 lg:mb-0 border-0">
+          <div class="flex items-center mb-6">
+            <div class="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center mr-3">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14-7l-7 7-7-7"></path>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">카테고리</h3>
+          </div>
+          
+          <!-- 연령대별 카테고리 -->
+          <div class="mb-8">
+            <h4 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4 flex items-center">
+              <span class="w-2 h-2 bg-indigo-400 rounded-full mr-2"></span>
+              연령대별
+            </h4>
+            <div class="space-y-1">
+              <%= link_to search_path(q: '유아 2-4세', search_type: 'youtube'), 
+                          class: "group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 #{ @query&.include?('유아') || @query&.include?('2-4세') ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg' : 'text-gray-700 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 hover:text-indigo-700' }" do %>
+                <span class="text-lg mr-3 group-hover:scale-110 transition-transform">👶</span>
+                <span>유아 (2-4세)</span>
+                <svg class="w-4 h-4 ml-auto #{ @query&.include?('유아') || @query&.include?('2-4세') ? 'opacity-100' : 'opacity-0 group-hover:opacity-100' } transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              <% end %>
+              <%= link_to search_path(q: '어린이 5-7세', search_type: 'youtube'), 
+                          class: "group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 #{ @query&.include?('어린이') || @query&.include?('5-7세') ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg' : 'text-gray-700 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 hover:text-indigo-700' }" do %>
+                <span class="text-lg mr-3 group-hover:scale-110 transition-transform">🧒</span>
+                <span>어린이 (5-7세)</span>
+                <svg class="w-4 h-4 ml-auto #{ @query&.include?('어린이') || @query&.include?('5-7세') ? 'opacity-100' : 'opacity-0 group-hover:opacity-100' } transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              <% end %>
+              <%= link_to search_path(q: '초등학생', search_type: 'youtube'), 
+                          class: "group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 #{ @query&.include?('초등학생') ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg' : 'text-gray-700 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 hover:text-indigo-700' }" do %>
+                <span class="text-lg mr-3 group-hover:scale-110 transition-transform">🎒</span>
+                <span>초등학생 (8-12세)</span>
+                <svg class="w-4 h-4 ml-auto #{ @query&.include?('초등학생') ? 'opacity-100' : 'opacity-0 group-hover:opacity-100' } transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              <% end %>
+            </div>
+          </div>
+
+          <!-- 주제별 카테고리 -->
+          <div class="mb-8">
+            <h4 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4 flex items-center">
+              <span class="w-2 h-2 bg-purple-400 rounded-full mr-2"></span>
+              주제별
+            </h4>
+            <div class="space-y-1">
+              <%= link_to search_path(q: '교육 학습', search_type: 'youtube'), 
+                          class: "group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 #{ (@query&.include?('교육') && @query&.include?('학습')) ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg' : 'text-gray-700 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 hover:text-indigo-700' }" do %>
+                <span class="text-lg mr-3 group-hover:scale-110 transition-transform">📚</span>
+                <span>교육·학습</span>
+                <svg class="w-4 h-4 ml-auto #{ (@query&.include?('교육') && @query&.include?('학습')) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100' } transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              <% end %>
+              <%= link_to search_path(q: '동요 음악', search_type: 'youtube'), 
+                          class: "group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 #{ (@query&.include?('동요') && @query&.include?('음악')) ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg' : 'text-gray-700 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 hover:text-indigo-700' }" do %>
+                <span class="text-lg mr-3 group-hover:scale-110 transition-transform">🎵</span>
+                <span>동요·음악</span>
+                <svg class="w-4 h-4 ml-auto #{ (@query&.include?('동요') && @query&.include?('음악')) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100' } transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              <% end %>
+              <%= link_to search_path(q: '동화 이야기', search_type: 'youtube'), 
+                          class: "group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 #{ (@query&.include?('동화') && @query&.include?('이야기')) ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg' : 'text-gray-700 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 hover:text-indigo-700' }" do %>
+                <span class="text-lg mr-3 group-hover:scale-110 transition-transform">📖</span>
+                <span>동화·이야기</span>
+                <svg class="w-4 h-4 ml-auto #{ (@query&.include?('동화') && @query&.include?('이야기')) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100' } transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              <% end %>
+              <%= link_to search_path(q: '과학 실험', search_type: 'youtube'), 
+                          class: "group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 #{ (@query&.include?('과학') && @query&.include?('실험')) ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg' : 'text-gray-700 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 hover:text-indigo-700' }" do %>
+                <span class="text-lg mr-3 group-hover:scale-110 transition-transform">🔬</span>
+                <span>과학·실험</span>
+                <svg class="w-4 h-4 ml-auto #{ (@query&.include?('과학') && @query&.include?('실험')) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100' } transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              <% end %>
+              <%= link_to search_path(q: '영어 학습', search_type: 'youtube'), 
+                          class: "group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 #{ (@query&.include?('영어') && @query&.include?('학습')) ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg' : 'text-gray-700 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 hover:text-indigo-700' }" do %>
+                <span class="text-lg mr-3 group-hover:scale-110 transition-transform">🔤</span>
+                <span>영어 학습</span>
+                <svg class="w-4 h-4 ml-auto #{ (@query&.include?('영어') && @query&.include?('학습')) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100' } transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              <% end %>
+              <%= link_to search_path(q: '수학 숫자', search_type: 'youtube'), 
+                          class: "group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 #{ (@query&.include?('수학') && @query&.include?('숫자')) ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg' : 'text-gray-700 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 hover:text-indigo-700' }" do %>
+                <span class="text-lg mr-3 group-hover:scale-110 transition-transform">🔢</span>
+                <span>수학·숫자</span>
+                <svg class="w-4 h-4 ml-auto #{ (@query&.include?('수학') && @query&.include?('숫자')) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100' } transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              <% end %>
+            </div>
+          </div>
+
+          <!-- 인기 검색어 -->
+          <div>
+            <h4 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4 flex items-center">
+              <span class="w-2 h-2 bg-pink-400 rounded-full mr-2"></span>
+              인기 검색어
+            </h4>
+            <div class="grid grid-cols-2 gap-2">
+              <%= link_to search_path(q: '뽀로로', search_type: 'youtube'), 
+                          class: "group flex flex-col items-center p-3 text-xs font-medium rounded-xl transition-all duration-300 #{ @query&.include?('뽀로로') ? 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-lg' : 'text-gray-700 hover:bg-gradient-to-br hover:from-indigo-50 hover:to-purple-50 hover:text-indigo-700' }" do %>
+                <span class="text-2xl mb-1 group-hover:scale-110 transition-transform">🐧</span>
+                <span>뽀로로</span>
+              <% end %>
+              <%= link_to search_path(q: '타요', search_type: 'youtube'), 
+                          class: "group flex flex-col items-center p-3 text-xs font-medium rounded-xl transition-all duration-300 #{ @query&.include?('타요') ? 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-lg' : 'text-gray-700 hover:bg-gradient-to-br hover:from-indigo-50 hover:to-purple-50 hover:text-indigo-700' }" do %>
+                <span class="text-2xl mb-1 group-hover:scale-110 transition-transform">🚌</span>
+                <span>타요</span>
+              <% end %>
+              <%= link_to search_path(q: '아기상어', search_type: 'youtube'), 
+                          class: "group flex flex-col items-center p-3 text-xs font-medium rounded-xl transition-all duration-300 #{ @query&.include?('아기상어') ? 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-lg' : 'text-gray-700 hover:bg-gradient-to-br hover:from-indigo-50 hover:to-purple-50 hover:text-indigo-700' }" do %>
+                <span class="text-2xl mb-1 group-hover:scale-110 transition-transform">🦈</span>
+                <span>아기상어</span>
+              <% end %>
+              <%= link_to search_path(q: '키즈', search_type: 'youtube'), 
+                          class: "group flex flex-col items-center p-3 text-xs font-medium rounded-xl transition-all duration-300 #{ @query&.include?('키즈') ? 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-lg' : 'text-gray-700 hover:bg-gradient-to-br hover:from-indigo-50 hover:to-purple-50 hover:text-indigo-700' }" do %>
+                <span class="text-2xl mb-1 group-hover:scale-110 transition-transform">🎯</span>
+                <span>키즈</span>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 오른쪽 메인 콘텐츠 -->
+      <div class="lg:col-span-3">
+
+    <!-- Search Form -->
+    <div class="search-card rounded-2xl border-0 p-8 mb-8">
+      <%= form_with url: search_path, method: :get, local: true, skip_authenticity_token: true, class: "space-y-6" do |form| %>
+        <div class="flex flex-col lg:flex-row gap-4">
+          <div class="flex-1 relative">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+            </div>
+            <%= form.text_field :q, 
+                                value: @query,
+                                placeholder: "어떤 교육 채널을 찾고 계신가요?",
+                                class: "w-full text-lg border-0 rounded-2xl pl-12 pr-4 py-4 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300 shadow-inner" %>
+          </div>
+          
+          <div class="flex gap-3">
+            <%= form.select :search_type,
+                            options_for_select([
+                              ['전체', 'all'],
+                              ['등록된 채널', 'channels'],
+                              ['YouTube 검색', 'youtube']
+                            ], @search_type),
+                            {},
+                            { class: "border-0 rounded-2xl px-6 py-4 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300 shadow-inner text-gray-700" } %>
+            
+            <%= form.submit "검색하기", 
+                            class: "btn-gradient text-white px-8 py-4 rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300" %>
+          </div>
+        </div>
+        
+        <!-- YouTube Channel Analysis -->
+        <div class="border-t border-gray-100 pt-6">
+          <div class="flex items-center mb-4">
+            <div class="w-8 h-8 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg flex items-center justify-center mr-3">
+              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">채널 URL 직접 분석</h3>
+          </div>
+          <div class="flex gap-3">
+            <%= text_field_tag :channel_url, '', 
+                               placeholder: "YouTube 채널 URL을 붙여넣어 즉시 분석해보세요...",
+                               class: "flex-1 border-0 rounded-xl px-4 py-3 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300 shadow-inner text-sm" %>
+            
+            <%= button_to "분석하기", search_analyze_youtube_channel_path, 
+                          params: { channel_url: '' },
+                          method: :post,
+                          form_class: "inline",
+                          class: "bg-gradient-to-r from-green-500 to-emerald-600 text-white px-6 py-3 rounded-xl hover:from-green-600 hover:to-emerald-700 transition-all duration-300 text-sm font-semibold shadow-lg hover:shadow-xl",
+                          onclick: "this.form.channel_url.value = document.getElementById('channel_url').value; return this.form.channel_url.value !== '';" %>
+          </div>
+          <p class="text-xs text-gray-400 mt-2 flex items-center">
+            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            예: https://www.youtube.com/@pinkfong 또는 채널 이름을 입력하세요
+          </p>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Search Results -->
+    <% if @query.present? %>
+      
+      <!-- Registered Channels First -->
+      <% if @results[:channels]&.any? %>
+        <div class="result-card rounded-3xl shadow-2xl border-0 mb-12 overflow-hidden">
+          <div class="px-8 py-6 bg-gradient-to-r from-emerald-400 via-green-500 to-teal-600 text-white">
+            <div class="flex items-center">
+              <div class="flex items-center justify-center w-12 h-12 bg-white bg-opacity-20 rounded-2xl mr-4">
+                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-white">등록된 채널</h2>
+                <p class="text-green-100 text-sm">검증된 안전한 채널 <%= @results[:channels].length %>개</p>
+              </div>
+              <span class="ml-auto inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-white bg-opacity-20 text-white border border-white border-opacity-30">
+                ✓ 검증 완료
+              </span>
+            </div>
+          </div>
+          
+          <div class="bg-gradient-to-br from-gray-50 to-white">
+            <% @results[:channels].each_with_index do |channel, index| %>
+              <div class="channel-item p-4 hover:bg-white hover:shadow-md transition-all duration-300 <%= 'border-b border-gray-100' unless index == @results[:channels].length - 1 %>">
+                <div class="flex items-start space-x-4">
+                  <div class="flex-shrink-0 relative">
+                    <img class="h-16 w-16 rounded-xl object-cover shadow-md ring-2 ring-white" 
+                         src="<%= channel.thumbnail_url.present? ? channel.thumbnail_url : '/placeholder-channel.png' %>" 
+                         alt="<%= channel.name %>">
+                    <div class="absolute -top-1 -right-1 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
+                      <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                      </svg>
+                    </div>
+                  </div>
+                  
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center space-x-2 mb-2">
+                      <h3 class="text-lg font-bold text-gray-900 hover:text-blue-600 transition-colors">
+                        <%= link_to channel.name, channel_path(channel), class: "hover:text-blue-600" %>
+                      </h3>
+                      
+                      <% if channel.channel_analysis&.educational_score %>
+                        <div class="score-badge <%= channel.channel_analysis.educational_score >= 70 ? 'bg-gradient-to-r from-green-400 to-emerald-500' : 
+                                     channel.channel_analysis.educational_score >= 50 ? 'bg-gradient-to-r from-yellow-400 to-orange-500' : 
+                                     'bg-gradient-to-r from-red-400 to-pink-500' %> text-white px-3 py-1 rounded-full text-xs font-bold shadow-md">
+                          📚 <%= channel.channel_analysis.educational_score %>점
+                        </div>
+                      <% end %>
+                    </div>
+                    
+                    <p class="text-gray-600 text-sm mb-2 line-clamp-1 leading-relaxed">
+                      <%= truncate(channel.description, length: 100) %>
+                    </p>
+                    
+                    <div class="flex items-center space-x-4 text-xs text-gray-500 mb-3">
+                      <div class="flex items-center space-x-1">
+                        <svg class="w-3 h-3 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
+                        </svg>
+                        <span class="font-medium"><%= number_with_delimiter(channel.subscriber_count || 0) %>명</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <svg class="w-3 h-3 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M7 2a1 1 0 011 1v1h3a1 1 0 110 2H9.578a18.87 18.87 0 01-1.724 4.78c.29.354.596.696.914 1.026a1 1 0 11-1.44 1.389c-.188-.196-.373-.396-.554-.6a19.098 19.098 0 01-3.107 3.567 1 1 0 01-1.334-1.49 17.087 17.087 0 003.13-3.733 18.992 18.992 0 01-1.487-2.494 1 1 0 111.79-.89c.234.47.489.928.764 1.372.417-.934.752-1.913.997-2.927H3a1 1 0 110-2h3V3a1 1 0 011-1zm6 6a1 1 0 01.894.553l2.991 5.982a.869.869 0 01.02.037l.99 1.98a1 1 0 11-1.79.895L15.383 16h-4.764l-.724 1.447a1 1 0 11-1.788-.894l.99-1.98.019-.038 2.99-5.982A1 1 0 0113 8zm-1.382 6h2.764L13 12.236 11.618 14z" clip-rule="evenodd"/>
+                        </svg>
+                        <span><%= channel.language&.upcase %></span>
+                      </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-1">
+                      <% channel.categories.limit(3).each do |category| %>
+                        <span class="category-tag inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-800 border border-blue-200">
+                          <%= category.name %>
+                        </span>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+
+      <!-- YouTube 검색 결과 없을 때 메시지 -->
+      <% if @query.present? && (@search_type == 'all' || @search_type == 'youtube') && @results[:youtube_channels]&.empty? %>
+        <div class="result-card rounded-3xl shadow-2xl border-0 mb-12 overflow-hidden bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50">
+          <div class="p-12 text-center">
+            <div class="flex items-center justify-center w-20 h-20 bg-gradient-to-r from-orange-400 to-red-500 rounded-full mx-auto mb-6 shadow-lg">
+              <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 mb-4">🔍 YouTube 검색 결과가 없습니다</h3>
+            <p class="text-gray-600 text-lg leading-relaxed max-w-md mx-auto">
+              "<strong class="text-orange-600"><%= @query %></strong>" 관련 YouTube 채널을 찾을 수 없거나, 모든 채널이 이미 등록되어 있습니다.
+            </p>
+            <div class="mt-8">
+              <div class="inline-flex items-center px-6 py-3 rounded-full bg-gradient-to-r from-orange-100 to-amber-100 text-orange-800 font-semibold border border-orange-200">
+                💡 다른 검색어를 시도해보세요
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- YouTube Channels -->
+      <% if @results[:youtube_channels]&.any? %>
+        <div class="result-card rounded-3xl shadow-2xl border-0 mb-12 overflow-hidden">
+          <div class="px-8 py-6 bg-gradient-to-r from-red-500 via-pink-500 to-purple-600 text-white">
+            <div class="flex items-center">
+              <div class="flex items-center justify-center w-12 h-12 bg-white bg-opacity-20 rounded-2xl mr-4">
+                <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-white">YouTube 검색 결과</h2>
+                <p class="text-red-100 text-sm">어린이 안전 필터링을 통과한 채널 <%= @results[:youtube_channels].length %>개</p>
+              </div>
+              <div class="ml-auto flex items-center space-x-2">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-500 bg-opacity-20 text-white border border-green-400 border-opacity-30">
+                  🛡️ 안전 필터링됨
+                </span>
+                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-white bg-opacity-20 text-white border border-white border-opacity-30">
+                  🆕 신규 채널
+                </span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="bg-gradient-to-br from-gray-50 to-white">
+            <% @results[:youtube_channels].each_with_index do |channel, index| %>
+              <div class="youtube-channel-item p-4 hover:bg-white hover:shadow-md transition-all duration-300 <%= 'border-b border-gray-100' unless index == @results[:youtube_channels].length - 1 %>">
+                <div class="flex items-start space-x-4">
+                  <div class="flex-shrink-0 relative">
+                    <img class="h-16 w-16 rounded-xl object-cover shadow-md ring-2 ring-white" 
+                         src="<%= channel[:thumbnail_url] || '/placeholder-channel.png' %>" 
+                         alt="<%= channel[:title] %>">
+                    <div class="absolute -top-1 -right-1 w-6 h-6 bg-gradient-to-r from-red-500 to-pink-500 rounded-full flex items-center justify-center shadow-md">
+                      <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                      </svg>
+                    </div>
+                  </div>
+                  
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between mb-2">
+                      <h3 class="text-lg font-bold text-gray-900 hover:text-blue-600 transition-colors">
+                        <%= channel[:title] %>
+                      </h3>
+                      <a href="https://www.youtube.com/channel/<%= channel[:channel_id] %>" 
+                         target="_blank" 
+                         class="inline-flex items-center px-3 py-1 bg-gradient-to-r from-gray-100 to-gray-200 hover:from-gray-200 hover:to-gray-300 text-gray-700 rounded-lg text-xs font-medium transition-all duration-200 shadow-sm hover:shadow-md ml-3 flex-shrink-0">
+                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                        </svg>
+                        YouTube
+                      </a>
+                    </div>
+                    
+                    <p class="text-gray-600 text-sm mb-2 line-clamp-1 leading-relaxed">
+                      <%= truncate(channel[:description], length: 120) %>
+                    </p>
+                    
+                    <div class="flex items-center space-x-4 text-xs text-gray-500 mb-3">
+                      <div class="flex items-center space-x-1">
+                        <svg class="w-3 h-3 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
+                        </svg>
+                        <span class="font-medium"><%= number_with_delimiter(channel[:subscriber_count] || 0) %>명</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <svg class="w-3 h-3 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/>
+                        </svg>
+                        <span><%= number_with_delimiter(channel[:video_count] || 0) %>개</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <svg class="w-3 h-3 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M7 2a1 1 0 011 1v1h3a1 1 0 110 2H9.578a18.87 18.87 0 01-1.724 4.78c.29.354.596.696.914 1.026a1 1 0 11-1.44 1.389c-.188-.196-.373-.396-.554-.6a19.098 19.098 0 01-3.107 3.567 1 1 0 01-1.334-1.49 17.087 17.087 0 003.13-3.733 18.992 18.992 0 01-1.487-2.494 1 1 0 111.79-.89c.234.47.489.928.764 1.372.417-.934.752-1.913.997-2.927H3a1 1 0 110-2h3V3a1 1 0 011-1zm6 6a1 1 0 01.894.553l2.991 5.982a.869.869 0 01.02.037l.99 1.98a1 1 0 11-1.79.895L15.383 16h-4.764l-.724 1.447a1 1 0 11-1.788-.894l.99-1.98.019-.038 2.99-5.982A1 1 0 0113 8zm-1.382 6h2.764L13 12.236 11.618 14z" clip-rule="evenodd"/>
+                        </svg>
+                        <span><%= channel[:language]&.upcase %></span>
+                      </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-2">
+                      <%= button_to search_analyze_youtube_channel_path, 
+                                    params: { channel_url: "https://www.youtube.com/channel/#{channel[:channel_id]}" },
+                                    method: :post,
+                                    class: "action-btn inline-flex items-center px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white rounded-lg text-xs font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5" do %>
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                        📊 분석
+                      <% end %>
+                      
+                      <%= button_to search_quick_add_channel_path, 
+                                    params: { 
+                                      channel_id: channel[:channel_id], 
+                                      original_query: @query 
+                                    },
+                                    method: :post,
+                                    data: { confirm: "#{channel[:title]} 채널을 추가하시겠습니까?" },
+                                    class: "action-btn inline-flex items-center px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg text-xs font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5" do %>
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                        </svg>
+                        ➕ 추가
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+
+
+      <!-- No Results -->
+      <% if @results.values.all?(&:empty?) %>
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 15c-2.34 0-4.513-.751-6.293-2.03L3 15l2.707-2.707A7.962 7.962 0 015 9c0-4.418 3.582-8 8-8s8 3.582 8 8a7.962 7.962 0 01-2.03 6.293L21 17l-2.707-2.707z"/>
+          </svg>
+          <h3 class="mt-4 text-lg font-medium text-gray-900">검색 결과가 없습니다</h3>
+          <p class="mt-2 text-gray-600">
+            다른 키워드로 검색하거나 YouTube 채널 URL을 직접 입력해보세요.
+          </p>
+        </div>
+      <% end %>
+
+    <% else %>
+      <!-- Search Tips -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div class="flex items-center mb-4">
+            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4V2a1 1 0 011-1h8a1 1 0 011 1v2m-9 2v12a2 2 0 002 2h8a2 2 0 002-2V6H7z"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900">등록된 채널 검색</h3>
+          </div>
+          <p class="text-gray-600 text-sm mb-4">이미 등록되어 승인받은 안전한 교육 채널들을 검색할 수 있습니다.</p>
+          <div class="text-sm text-gray-500">
+            <p>• 채널명으로 검색</p>
+            <p>• 교육 점수 확인</p>
+            <p>• 부모 리뷰 확인</p>
+            <p>• 연령대별 추천</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div class="flex items-center mb-4">
+            <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+              <svg class="w-5 h-5 text-red-600" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900">YouTube 직접 검색</h3>
+          </div>
+          <p class="text-gray-600 text-sm mb-4">YouTube에서 새로운 교육 채널을 찾아 즉시 분석하고 추가할 수 있습니다.</p>
+          <div class="text-sm text-gray-500">
+            <p>• 실시간 YouTube 검색</p>
+            <p>• 즉시 교육적 분석</p>
+            <p>• 원클릭 채널 추가</p>
+            <p>• 채널 URL로 직접 추가</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Channels -->
+      <div class="mt-12">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">인기 교육 채널</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <% Channel.approved.where(language: 'ko').order(subscriber_count: :desc).limit(6).each do |channel| %>
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+              <div class="flex items-center space-x-4 mb-4">
+                <img class="h-12 w-12 rounded-full object-cover" 
+                     src="<%= channel.thumbnail_url.present? ? channel.thumbnail_url : '/placeholder-channel.png' %>" 
+                     alt="<%= channel.name %>">
+                <div>
+                  <h3 class="font-medium text-gray-900">
+                    <%= link_to channel.name, channel_path(channel), class: "hover:text-blue-600" %>
+                  </h3>
+                  <p class="text-sm text-gray-500">
+                    구독자 <%= number_with_delimiter(channel.subscriber_count || 0) %>명
+                  </p>
+                </div>
+              </div>
+              <p class="text-gray-600 text-sm line-clamp-2">
+                <%= truncate(channel.description, length: 80) %>
+              </p>
+              <div class="mt-4 flex items-center justify-between">
+                <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                  <%= channel.target_age_min %>-<%= channel.target_age_max %>세
+                </span>
+                <span class="text-xs text-yellow-600">
+                  ⭐ <%= channel.average_rating %>/5.0
+                </span>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+      
+      </div> <!-- 메인 콘텐츠 끝 -->
+    </div> <!-- 그리드 레이아웃 끝 -->
+  </div> <!-- 컨테이너 끝 -->
+</div> <!-- 페이지 끝 -->
+
+<script>
+  // Channel URL input sync
+  document.addEventListener('DOMContentLoaded', function() {
+    const channelUrlInput = document.getElementById('channel_url');
+    const analyzeButton = document.querySelector('input[value="채널 분석"]');
+    
+    if (channelUrlInput && analyzeButton) {
+      analyzeButton.addEventListener('click', function(e) {
+        const form = this.closest('form');
+        const hiddenInput = form.querySelector('input[name="channel_url"]');
+        if (hiddenInput) {
+          hiddenInput.value = channelUrlInput.value;
+        }
+      });
+    }
+  });
+</script>

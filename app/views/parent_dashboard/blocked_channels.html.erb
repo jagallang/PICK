@@ -1,0 +1,173 @@
+<div class="min-h-screen bg-gray-50">
+  <!-- 헤더 -->
+  <div class="bg-white shadow-sm border-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between py-4">
+        <div class="flex items-center space-x-4">
+          <%= link_to "← 대시보드", parent_dashboard_index_path(child_id: @child.id), 
+                      class: "text-gray-600 hover:text-gray-900" %>
+          <h1 class="text-2xl font-bold text-gray-900">
+            <%= @child.name %>의 차단 채널 관리
+          </h1>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- 채널 차단 섹션 -->
+    <div class="bg-white rounded-lg shadow mb-8">
+      <div class="p-6 border-b">
+        <h2 class="text-lg font-semibold text-gray-900">새 채널 차단</h2>
+      </div>
+      <div class="p-6">
+        <form action="<%= parent_dashboard_add_blocked_channel_path %>" method="post" class="space-y-4">
+          <%= csrf_meta_tags %>
+          <input type="hidden" name="child_id" value="<%= @child.id %>">
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                YouTube 채널 URL 또는 ID
+              </label>
+              <input type="text" name="channel_identifier" 
+                     placeholder="예: https://youtube.com/@channelname 또는 채널ID"
+                     class="w-full border rounded-lg px-3 py-2 focus:ring-red-500 focus:border-red-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                차단 이유 (선택사항)
+              </label>
+              <input type="text" name="reason" 
+                     placeholder="예: 부적절한 언어 사용"
+                     class="w-full border rounded-lg px-3 py-2 focus:ring-red-500 focus:border-red-500">
+            </div>
+          </div>
+          
+          <button type="submit" class="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition-colors">
+            채널 차단하기
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 부적절한 콘텐츠 신고 채널 -->
+    <div class="bg-white rounded-lg shadow mb-8">
+      <div class="p-6 border-b">
+        <h2 class="text-lg font-semibold text-gray-900">부적절한 콘텐츠 신고 채널</h2>
+        <p class="text-sm text-gray-600 mt-1">다른 학부모들이 신고한 문제가 있는 채널들입니다</p>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <% @reported_channels.each do |channel| %>
+            <div class="border border-red-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+              <div class="flex items-start justify-between">
+                <div class="flex-1">
+                  <h3 class="font-medium text-gray-900"><%= channel.name %></h3>
+                  <p class="text-sm text-red-600 mt-1">
+                    ⚠️ <%= channel.reviews.where(rating: 1..2).count %>건의 부정적 리뷰
+                  </p>
+                  <% negative_review = channel.reviews.where(rating: 1..2).last %>
+                  <% if negative_review %>
+                    <p class="text-sm text-gray-600 mt-2 line-clamp-2">
+                      "<%= negative_review.content %>"
+                    </p>
+                  <% end %>
+                  <div class="flex items-center space-x-2 mt-2">
+                    <span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded">
+                      위험도: 높음
+                    </span>
+                    <span class="text-xs text-gray-500">
+                      평점 <%= channel.average_rating %>/5.0
+                    </span>
+                  </div>
+                </div>
+                <% unless @child.blocked_channels.exists?(channel_youtube_id: channel.youtube_channel_id) %>
+                  <form action="<%= parent_dashboard_add_blocked_channel_path %>" method="post" class="ml-4">
+                    <%= csrf_meta_tags %>
+                    <input type="hidden" name="child_id" value="<%= @child.id %>">
+                    <input type="hidden" name="channel_id" value="<%= channel.id %>">
+                    <input type="hidden" name="reason" value="다른 학부모 신고">
+                    <button type="submit" class="bg-red-100 text-red-700 px-3 py-1 rounded text-sm hover:bg-red-200">
+                      차단
+                    </button>
+                  </form>
+                <% else %>
+                  <span class="text-sm text-red-600 ml-4">✓ 차단됨</span>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- 현재 차단 채널 목록 -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-6 border-b">
+        <h2 class="text-lg font-semibold text-gray-900">
+          현재 차단 채널 (<%= @blocked_channels.count %>개)
+        </h2>
+      </div>
+      <div class="p-6">
+        <% if @blocked_channels.any? %>
+          <div class="space-y-4">
+            <% @blocked_channels.each do |blocked| %>
+              <div class="border rounded-lg p-4 hover:bg-gray-50">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                      <span class="text-xl">🚫</span>
+                    </div>
+                    <div>
+                      <h3 class="font-medium text-gray-900">
+                        <% if blocked.channel %>
+                          <%= blocked.channel.name %>
+                        <% else %>
+                          <%= blocked.channel_youtube_id %>
+                        <% end %>
+                      </h3>
+                      <% if blocked.reason.present? %>
+                        <p class="text-sm text-gray-600"><%= blocked.reason %></p>
+                      <% end %>
+                      <p class="text-xs text-gray-500 mt-1">
+                        차단일: <%= blocked.created_at.strftime('%Y년 %m월 %d일') %>
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <form action="<%= parent_dashboard_remove_blocked_channel_path %>" method="post" 
+                        onsubmit="return confirm('정말 이 채널의 차단을 해제하시겠습니까?');">
+                    <%= csrf_meta_tags %>
+                    <input type="hidden" name="_method" value="delete">
+                    <input type="hidden" name="id" value="<%= blocked.id %>">
+                    <button type="submit" class="text-blue-600 hover:text-blue-800 text-sm">
+                      차단 해제
+                    </button>
+                  </form>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-12">
+            <div class="text-5xl mb-4">🛡️</div>
+            <p class="text-gray-600">아직 차단된 채널이 없습니다.</p>
+            <p class="text-sm text-gray-500 mt-2">부적절한 채널을 차단하여 자녀를 보호하세요.</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- 차단 팁 -->
+    <div class="bg-blue-50 rounded-lg p-6 mt-8">
+      <h3 class="font-semibold text-blue-900 mb-2">💡 차단 기능 사용 팁</h3>
+      <ul class="text-sm text-blue-800 space-y-1">
+        <li>• 차단된 채널의 영상은 자녀의 YouTube 추천 목록에서 제외됩니다</li>
+        <li>• Chrome 확장 프로그램을 설치하면 차단된 채널이 검색 결과에서도 숨겨집니다</li>
+        <li>• 차단 목록은 언제든지 수정할 수 있습니다</li>
+        <li>• 다른 학부모들의 신고를 참고하여 미리 차단할 수 있습니다</li>
+      </ul>
+    </div>
+  </div>
+</div>

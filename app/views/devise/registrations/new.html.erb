@@ -1,0 +1,261 @@
+<% content_for :title, "회원가입 - PICK" %>
+
+<style>
+  .auth-container {
+    max-width: 500px;
+    margin: 2rem auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    overflow: hidden;
+  }
+  
+  .auth-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    color: white;
+    padding: 2rem;
+    text-align: center;
+  }
+  
+  .auth-header h1 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .auth-header p {
+    opacity: 0.9;
+    margin-bottom: 0;
+  }
+  
+  .auth-form {
+    padding: 2rem;
+  }
+  
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--text-color);
+  }
+  
+  .form-control {
+    width: 100%;
+    padding: 1rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: border-color 0.3s;
+  }
+  
+  .form-control:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+  }
+  
+  .error-message {
+    color: #e74c3c;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+  }
+  
+  .submit-btn {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: 1rem;
+  }
+  
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  }
+  
+  .auth-links {
+    text-align: center;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+  }
+  
+  .auth-links a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  
+  .auth-links a:hover {
+    text-decoration: underline;
+  }
+  
+  .features-list {
+    background: var(--bg-color);
+    padding: 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+  }
+  
+  .features-list h3 {
+    margin-bottom: 1rem;
+    color: var(--text-color);
+    font-size: 1.1rem;
+  }
+  
+  .feature-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    color: #666;
+  }
+  
+  .feature-icon {
+    color: var(--primary-color);
+  }
+  
+  .password-requirements {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: #666;
+  }
+  
+  .requirement-item {
+    margin-bottom: 0.2rem;
+  }
+</style>
+
+<div class="auth-container">
+  <div class="auth-header">
+    <h1>🎯 PICK 가입하기</h1>
+    <p>우리 아이를 위한 안전한 교육 콘텐츠를 만나보세요</p>
+  </div>
+
+  <div class="auth-form">
+    <div class="features-list">
+      <h3>✨ PICK과 함께하면</h3>
+      <div class="feature-item">
+        <span class="feature-icon">✅</span>
+        <span>전문가가 검증한 안전한 교육 콘텐츠</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">👨‍👩‍👧‍👦</span>
+        <span>다른 부모님들과의 경험 공유</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">📊</span>
+        <span>우리 아이 연령에 맞는 맞춤 추천</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">🔔</span>
+        <span>새로운 교육 콘텐츠 알림</span>
+      </div>
+    </div>
+
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+      <% if resource.errors.any? %>
+        <div style="background: #ffebee; color: #c62828; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+          <strong><%= pluralize(resource.errors.count, "개의 오류") %>가 발생했습니다:</strong>
+          <ul style="margin: 0.5rem 0 0 1rem;">
+            <% resource.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="form-group">
+        <%= f.label :name, "이름 *" %>
+        <%= f.text_field :name, class: "form-control", placeholder: "실명을 입력해주세요", required: true %>
+        <% if resource.errors[:name].any? %>
+          <div class="error-message"><%= resource.errors[:name].first %></div>
+        <% end %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :email, "이메일 주소 *" %>
+        <%= f.email_field :email, class: "form-control", placeholder: "example@email.com", required: true %>
+        <% if resource.errors[:email].any? %>
+          <div class="error-message"><%= resource.errors[:email].first %></div>
+        <% end %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :password, "비밀번호 *" %>
+        <%= f.password_field :password, class: "form-control", placeholder: "8자 이상 입력해주세요", required: true %>
+        <div class="password-requirements">
+          <div class="requirement-item">• 최소 8자 이상</div>
+          <div class="requirement-item">• 영문, 숫자, 특수문자 조합 권장</div>
+        </div>
+        <% if resource.errors[:password].any? %>
+          <div class="error-message"><%= resource.errors[:password].first %></div>
+        <% end %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :password_confirmation, "비밀번호 확인 *" %>
+        <%= f.password_field :password_confirmation, class: "form-control", placeholder: "비밀번호를 다시 입력해주세요", required: true %>
+        <% if resource.errors[:password_confirmation].any? %>
+          <div class="error-message"><%= resource.errors[:password_confirmation].first %></div>
+        <% end %>
+      </div>
+
+      <button type="submit" class="submit-btn">
+        🎯 PICK 시작하기
+      </button>
+    <% end %>
+
+    <div class="auth-links">
+      <p>이미 계정이 있으신가요? <%= link_to "로그인하기", new_user_session_path %></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 비밀번호 강도 체크
+  document.addEventListener('DOMContentLoaded', function() {
+    const passwordField = document.querySelector('input[type="password"]');
+    const requirements = document.querySelectorAll('.requirement-item');
+    
+    if (passwordField) {
+      passwordField.addEventListener('input', function() {
+        const password = this.value;
+        
+        // 8자 이상 체크
+        if (password.length >= 8) {
+          requirements[0].style.color = 'green';
+          requirements[0].innerHTML = '• ✅ 최소 8자 이상';
+        } else {
+          requirements[0].style.color = '#666';
+          requirements[0].innerHTML = '• 최소 8자 이상';
+        }
+        
+        // 복합성 체크
+        const hasLetter = /[a-zA-Z]/.test(password);
+        const hasNumber = /[0-9]/.test(password);
+        const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+        
+        if (hasLetter && hasNumber && hasSpecial) {
+          requirements[1].style.color = 'green';
+          requirements[1].innerHTML = '• ✅ 영문, 숫자, 특수문자 조합 권장';
+        } else {
+          requirements[1].style.color = '#666';
+          requirements[1].innerHTML = '• 영문, 숫자, 특수문자 조합 권장';
+        }
+      });
+    }
+  });
+</script>

@@ -1,0 +1,280 @@
+<% content_for :title, "YouTube 채널 분석 결과" %>
+
+<div class="min-h-screen bg-gray-50">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-6">
+      <%= link_to search_path, class: "inline-flex items-center text-blue-600 hover:text-blue-800 mb-4" do %>
+        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        검색으로 돌아가기
+      <% end %>
+      
+      <h1 class="text-2xl font-bold text-gray-900">YouTube 채널 분석 결과</h1>
+      <p class="text-gray-600 mt-1">교육적 가치와 안전성을 종합적으로 분석한 결과입니다</p>
+    </div>
+
+    <% if @error %>
+      <!-- Error Message -->
+      <div class="bg-red-50 border border-red-200 rounded-lg p-6 mb-6">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div class="ml-3">
+            <h3 class="text-sm font-medium text-red-800">분석 실패</h3>
+            <div class="mt-1 text-sm text-red-700">
+              <%= @error %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Retry Form -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">다시 시도해보세요</h3>
+        <%= form_with url: search_analyze_youtube_channel_path, method: :post, local: true do |form| %>
+          <div class="flex gap-4">
+            <%= form.text_field :channel_url, 
+                                value: @channel_url,
+                                placeholder: "YouTube 채널 URL을 입력하세요...",
+                                class: "flex-1 border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500" %>
+            
+            <%= form.submit "다시 분석", 
+                            class: "bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors font-medium" %>
+          </div>
+        <% end %>
+      </div>
+
+    <% elsif @analysis_result %>
+      <!-- Analysis Results -->
+      
+      <!-- Channel Overview -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 overflow-hidden">
+        <div class="px-6 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+          <div class="flex items-center space-x-4">
+            <img class="h-16 w-16 rounded-full border-4 border-white/20" 
+                 src="<%= @analysis_result[:thumbnail_url] || '/placeholder-channel.png' %>" 
+                 alt="<%= @analysis_result[:title] %>">
+            <div>
+              <h2 class="text-xl font-bold"><%= @analysis_result[:title] %></h2>
+              <p class="text-blue-100 mt-1">
+                구독자 <%= number_with_delimiter(@analysis_result[:subscriber_count]) %>명 • 
+                동영상 <%= number_with_delimiter(@analysis_result[:video_count]) %>개
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 py-4">
+          <% if @analysis_result[:description].present? %>
+            <h3 class="text-sm font-medium text-gray-700 mb-2">채널 소개</h3>
+            <p class="text-gray-600 mb-4"><%= truncate(@analysis_result[:description], length: 200) %></p>
+          <% end %>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+            <div>
+              <span class="text-gray-500">언어</span>
+              <p class="font-medium"><%= @analysis_result[:default_language]&.upcase || '한국어' %></p>
+            </div>
+            <div>
+              <span class="text-gray-500">국가</span>
+              <p class="font-medium"><%= @analysis_result[:country] || '대한민국' %></p>
+            </div>
+            <div>
+              <span class="text-gray-500">개설일</span>
+              <p class="font-medium"><%= @analysis_result[:published_at]&.strftime('%Y-%m-%d') %></p>
+            </div>
+            <div>
+              <span class="text-gray-500">총 조회수</span>
+              <p class="font-medium"><%= number_with_delimiter(@analysis_result[:view_count]) %></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Educational Analysis -->
+      <% if @analysis_result[:educational_analysis] %>
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
+          <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-medium text-gray-900">교육적 분석 결과</h3>
+          </div>
+          
+          <div class="px-6 py-6">
+            <!-- Score Display -->
+            <div class="text-center mb-6">
+              <div class="inline-flex items-center justify-center w-24 h-24 rounded-full 
+                          <%= @analysis_result[:educational_analysis][:score] >= 70 ? 'bg-green-100' : 
+                              @analysis_result[:educational_analysis][:score] >= 50 ? 'bg-yellow-100' : 'bg-red-100' %>">
+                <div class="text-center">
+                  <div class="text-2xl font-bold 
+                              <%= @analysis_result[:educational_analysis][:score] >= 70 ? 'text-green-600' : 
+                                  @analysis_result[:educational_analysis][:score] >= 50 ? 'text-yellow-600' : 'text-red-600' %>">
+                    <%= @analysis_result[:educational_analysis][:score] %>
+                  </div>
+                  <div class="text-xs text-gray-500">교육점수</div>
+                </div>
+              </div>
+              
+              <h4 class="text-lg font-medium mt-4 
+                         <%= @analysis_result[:educational_analysis][:score] >= 70 ? 'text-green-800' : 
+                             @analysis_result[:educational_analysis][:score] >= 50 ? 'text-yellow-800' : 'text-red-800' %>">
+                <%= @analysis_result[:educational_analysis][:score] >= 70 ? '우수한 교육 콘텐츠' : 
+                    @analysis_result[:educational_analysis][:score] >= 50 ? '적절한 교육 콘텐츠' : '교육 콘텐츠 부족' %>
+              </h4>
+            </div>
+
+            <!-- Analysis Details -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+              <div>
+                <h5 class="font-medium text-gray-900 mb-2">분석 상세</h5>
+                <div class="space-y-2 text-sm">
+                  <div class="flex justify-between">
+                    <span class="text-gray-600">분석 동영상 수</span>
+                    <span class="font-medium"><%= @analysis_result[:educational_analysis][:total_videos_analyzed] %>개</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600">교육 콘텐츠 비율</span>
+                    <span class="font-medium"><%= (@analysis_result[:educational_analysis][:educational_content_ratio] * 100).round(1) %>%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h5 class="font-medium text-gray-900 mb-2">분석 결과</h5>
+                <div class="space-y-1">
+                  <% @analysis_result[:educational_analysis][:reasons].each do |reason| %>
+                    <div class="flex items-center text-sm">
+                      <svg class="w-4 h-4 mr-2 flex-shrink-0 
+                                  <%= reason.include?('부적절') ? 'text-red-500' : 'text-green-500' %>" 
+                           fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <% if reason.include?('부적절') %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <% else %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <% end %>
+                      </svg>
+                      <span class="text-gray-700"><%= reason %></span>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recommendation -->
+            <div class="border-t border-gray-200 pt-6">
+              <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h5 class="font-medium text-blue-900 mb-2">추천 사항</h5>
+                <div class="text-sm text-blue-800">
+                  <% if @analysis_result[:educational_analysis][:score] >= 70 %>
+                    <p>✅ 이 채널은 교육적 가치가 높아 아이들에게 추천합니다.</p>
+                    <p>• 부모님과 함께 시청하시면 더욱 효과적입니다.</p>
+                    <p>• 적절한 시청 시간을 정해서 이용해주세요.</p>
+                  <% elsif @analysis_result[:educational_analysis][:score] >= 50 %>
+                    <p>⚠️ 이 채널은 적절한 수준의 교육 콘텐츠를 제공합니다.</p>
+                    <p>• 부모님의 지도 하에 시청을 권장합니다.</p>
+                    <p>• 콘텐츠를 미리 확인해보시기 바랍니다.</p>
+                  <% else %>
+                    <p>❌ 이 채널은 교육적 가치가 낮습니다.</p>
+                    <p>• 다른 교육 채널을 찾아보시기 권장합니다.</p>
+                    <p>• 콘텐츠 내용을 신중히 검토해주세요.</p>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Existing Channel Check -->
+      <% if @existing_channel %>
+        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-6">
+          <div class="flex">
+            <div class="flex-shrink-0">
+              <svg class="h-5 w-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div class="ml-3">
+              <h3 class="text-sm font-medium text-yellow-800">이미 등록된 채널</h3>
+              <div class="mt-1 text-sm text-yellow-700">
+                <p>이 채널은 이미 PICK에 등록되어 있습니다. 
+                   <%= link_to "채널 페이지에서 확인하기", channel_path(@existing_channel), 
+                               class: "font-medium underline hover:text-yellow-900" %>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% else %>
+        <!-- Add Channel Action -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <h3 class="text-lg font-medium text-gray-900 mb-4">채널 추가하기</h3>
+          <p class="text-gray-600 mb-4">
+            이 채널을 PICK에 추가하시겠습니까? 추가된 채널은 관리자 검토 후 서비스에 반영됩니다.
+          </p>
+          
+          <div class="flex space-x-3">
+            <%= link_to search_path, 
+                        class: "px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200" do %>
+              검색으로 돌아가기
+            <% end %>
+            
+            <a href="<%= @channel_url %>" 
+               target="_blank" 
+               class="px-4 py-2 text-sm font-medium text-blue-700 bg-blue-100 border border-blue-300 rounded-md hover:bg-blue-200">
+              YouTube에서 확인하기
+            </a>
+            
+            <% if @analysis_result[:educational_analysis][:score] >= 50 %>
+              <%= button_to "PICK에 추가하기", search_quick_add_channel_path, 
+                            params: { 
+                              channel_id: @analysis_result[:channel_id]
+                            },
+                            method: :post,
+                            data: { confirm: "#{@analysis_result[:title]} 채널을 PICK에 추가하시겠습니까?" },
+                            class: "px-4 py-2 text-sm font-medium text-white bg-green-600 border border-transparent rounded-md hover:bg-green-700" %>
+            <% else %>
+              <span class="px-4 py-2 text-sm font-medium text-gray-500 bg-gray-200 border border-gray-300 rounded-md cursor-not-allowed">
+                교육 점수가 낮아 추가 불가
+              </span>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+    <% else %>
+      <!-- Initial Form -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">YouTube 채널 분석</h3>
+        <p class="text-gray-600 mb-4">
+          YouTube 채널 URL을 입력하면 교육적 가치와 안전성을 자동으로 분석해드립니다.
+        </p>
+        
+        <%= form_with url: search_analyze_youtube_channel_path, method: :post, local: true do |form| %>
+          <div class="space-y-4">
+            <%= form.text_field :channel_url, 
+                                placeholder: "https://www.youtube.com/channel/UCcdwLMPsaU2ezNSJU1nFoBQ",
+                                class: "w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500" %>
+            
+            <div class="text-sm text-gray-500">
+              <p class="mb-2">지원하는 URL 형식:</p>
+              <ul class="list-disc list-inside space-y-1">
+                <li>https://www.youtube.com/channel/UCcdwLMPsaU2ezNSJU1nFoBQ</li>
+                <li>https://www.youtube.com/@pinkfong</li>
+                <li>https://www.youtube.com/c/pinkfong</li>
+                <li>https://www.youtube.com/user/pinkfong</li>
+              </ul>
+            </div>
+            
+            <%= form.submit "채널 분석 시작", 
+                            class: "w-full bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors font-medium" %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

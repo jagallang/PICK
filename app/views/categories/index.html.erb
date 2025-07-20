@@ -1,0 +1,275 @@
+<% content_for :title, "교육 카테고리 - PICK" %>
+
+<style>
+  .categories-header {
+    background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+    color: white;
+    padding: 3rem 0;
+    border-radius: 20px;
+    margin-bottom: 3rem;
+    text-align: center;
+  }
+  
+  .categories-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+  }
+  
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+  
+  .category-card {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .category-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+  }
+  
+  .category-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+  }
+  
+  .category-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  
+  .category-name {
+    font-size: 1.4rem;
+    font-weight: bold;
+    margin-bottom: 0.8rem;
+    color: var(--text-color);
+  }
+  
+  .category-description {
+    color: #666;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+  }
+  
+  .category-stats {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 1rem;
+  }
+  
+  .stat-item {
+    text-align: center;
+  }
+  
+  .stat-number {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--primary-color);
+  }
+  
+  .stat-label {
+    font-size: 0.7rem;
+    color: #888;
+    text-transform: uppercase;
+  }
+  
+  .category-preview {
+    background: var(--bg-color);
+    padding: 1rem;
+    border-radius: 10px;
+    margin-top: 1rem;
+  }
+  
+  .preview-channels {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  
+  .preview-channel {
+    background: var(--secondary-color);
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.7rem;
+    text-decoration: none;
+  }
+  
+  .all-categories-section {
+    margin-top: 4rem;
+  }
+  
+  .section-title {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    color: var(--text-color);
+  }
+  
+  .categories-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  
+  .category-item {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s;
+    border-left: 4px solid var(--accent-color);
+  }
+  
+  .category-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+  }
+  
+  .category-item .category-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .category-item .category-name {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .category-item .channel-count {
+    font-size: 0.8rem;
+    color: #666;
+  }
+</style>
+
+<div class="categories-header">
+  <h1>🎯 교육 카테고리</h1>
+  <p>다양한 주제별로 분류된 검증된 교육 콘텐츠를 만나보세요</p>
+</div>
+
+<!-- 주요 카테고리 -->
+<div class="categories-grid">
+  <% @featured_categories.each do |category| %>
+    <%= link_to category_path(category), class: "category-card" do %>
+      <span class="category-icon">
+        <%= case category.name
+            when /동화|책/ then "📚"
+            when /한글|글자/ then "🔤"  
+            when /영어/ then "🌍"
+            when /동요|음악/ then "🎵"
+            when /수학|숫자/ then "🔢"
+            when /과학|실험/ then "🔬"
+            when /미술|그림/ then "🎨"
+            when /체육|운동/ then "🏃"
+            when /요리/ then "👨‍🍳"
+            when /만들기|공작/ then "✂️"
+            else "📺"
+            end %>
+      </span>
+      
+      <h3 class="category-name"><%= category.name %></h3>
+      
+      <p class="category-description">
+        <%= category.description.presence || "#{category.name} 관련 교육 콘텐츠를 만나보세요" %>
+      </p>
+      
+      <div class="category-stats">
+        <div class="stat-item">
+          <span class="stat-number"><%= category.channels.approved.count %></span>
+          <span class="stat-label">채널</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">
+            <%= category.channels.approved.joins(:videos).count %>
+          </span>
+          <span class="stat-label">영상</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">
+            <%= category.channels.approved.joins(:reviews).count %>
+          </span>
+          <span class="stat-label">리뷰</span>
+        </div>
+      </div>
+      
+      <div class="category-preview">
+        <div class="preview-channels">
+          <% category.channels.approved.limit(3).each do |channel| %>
+            <span class="preview-channel"><%= truncate(channel.name, length: 15) %></span>
+          <% end %>
+          <% if category.channels.approved.count > 3 %>
+            <span class="preview-channel">+<%= category.channels.approved.count - 3 %>개</span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+</div>
+
+<!-- 전체 카테고리 목록 -->
+<% if @categories.count > @featured_categories.count %>
+  <div class="all-categories-section">
+    <h2 class="section-title">📋 전체 카테고리</h2>
+    
+    <div class="categories-list">
+      <% @categories.each do |category| %>
+        <%= link_to category_path(category), class: "category-item" do %>
+          <span class="category-icon">
+            <%= case category.name
+                when /동화|책/ then "📚"
+                when /한글|글자/ then "🔤"  
+                when /영어/ then "🌍"
+                when /동요|음악/ then "🎵"
+                when /수학|숫자/ then "🔢"
+                when /과학|실험/ then "🔬"
+                when /미술|그림/ then "🎨"
+                when /체육|운동/ then "🏃"
+                when /요리/ then "👨‍🍳"
+                when /만들기|공작/ then "✂️"
+                else "📺"
+                end %>
+          </span>
+          
+          <h4 class="category-name"><%= category.name %></h4>
+          
+          <p class="channel-count">
+            <%= pluralize(category.channels.approved.count, '개 채널') %>
+          </p>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<!-- 카테고리 생성 제안 (관리자용) -->
+<% if user_signed_in? && current_user.admin? %>
+  <div style="text-align: center; margin-top: 3rem; padding: 2rem; background: var(--accent-color); border-radius: 15px;">
+    <h3>새로운 카테고리 제안이 있으신가요?</h3>
+    <p>더 나은 분류를 위해 새로운 카테고리를 추가할 수 있습니다.</p>
+    <%= link_to "카테고리 관리", admin_categories_path, class: "btn btn-primary" %>
+  </div>
+<% end %>

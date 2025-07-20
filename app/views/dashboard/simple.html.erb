@@ -1,0 +1,151 @@
+<% content_for :title, "PICK - 유아 교육 유튜브 채널 추천" %>
+
+<!-- 메인 콘텐츠 -->
+<main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        <!-- 헤더 -->
+        <div class="px-4 py-6 sm:px-0">
+            <div class="text-center">
+                <h1 class="text-4xl font-bold text-gray-900 sm:text-5xl">
+                    우리 아이를 위한 
+                    <span class="text-blue-600">안전한 교육 콘텐츠</span>
+                </h1>
+                <p class="mt-6 text-xl text-gray-600 max-w-3xl mx-auto">
+                    한국 부모들이 신뢰할 수 있는 YouTube 교육 채널을 추천합니다. 
+                    전문가가 검증한 안전하고 교육적인 콘텐츠를 만나보세요.
+                </p>
+                <div class="mt-8 space-x-4">
+                    <a href="/channels" class="bg-blue-600 text-white px-8 py-3 rounded-md font-medium hover:bg-blue-700">
+                        채널 둘러보기
+                    </a>
+                    <a href="/search" class="bg-white text-blue-600 border border-blue-600 px-8 py-3 rounded-md font-medium hover:bg-blue-50">
+                        채널 검색하기
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 통계 -->
+        <div class="mt-12">
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="w-8 h-8 bg-blue-100 rounded-md flex items-center justify-center">
+                                    <span class="text-blue-600 font-bold text-lg">📺</span>
+                                </div>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">등록된 채널</dt>
+                                    <dd class="text-lg font-medium text-gray-900"><%= @stats[:total_channels] %>개</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="w-8 h-8 bg-green-100 rounded-md flex items-center justify-center">
+                                    <span class="text-green-600 font-bold text-lg">⭐</span>
+                                </div>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">리뷰 수</dt>
+                                    <dd class="text-lg font-medium text-gray-900"><%= @stats[:total_reviews] %>개</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="w-8 h-8 bg-purple-100 rounded-md flex items-center justify-center">
+                                    <span class="text-purple-600 font-bold text-lg">👥</span>
+                                </div>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">사용자</dt>
+                                    <dd class="text-lg font-medium text-gray-900"><%= @stats[:total_users] %>명</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="w-8 h-8 bg-yellow-100 rounded-md flex items-center justify-center">
+                                    <span class="text-yellow-600 font-bold text-lg">🏆</span>
+                                </div>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">평균 평점</dt>
+                                    <dd class="text-lg font-medium text-gray-900"><%= @stats[:avg_rating] %>/5.0</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 최신 채널 -->
+        <div class="mt-12">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">최근 등록된 채널</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <% @recent_channels.each do |channel| %>
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <div class="flex items-center mb-4">
+                            <img src="<%= channel.thumbnail_url || '/images/default-channel.png' %>" 
+                                 alt="<%= channel.name %>" 
+                                 class="w-12 h-12 rounded-full mr-4">
+                            <div>
+                                <h3 class="font-semibold text-gray-900"><%= channel.name %></h3>
+                                <p class="text-sm text-gray-500">구독자 <%= number_with_delimiter(channel.subscriber_count) %>명</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4"><%= truncate(channel.description, length: 100) %></p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-blue-600 bg-blue-100 px-2 py-1 rounded">
+                                <%= channel.language == 'ko' ? '한국어' : '영어' %>
+                            </span>
+                            <a href="/channels/<%= channel.id %>" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                자세히 보기 →
+                            </a>
+                        </div>
+                    </div>
+                <% end %>
+            </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="mt-12">
+            <div class="bg-blue-600 rounded-lg text-white text-center py-12 mb-6">
+                <h2 class="text-3xl font-bold mb-4">새로운 채널을 찾으셨나요?</h2>
+                <p class="text-blue-100 mb-6">다른 부모들과 함께 안전하고 교육적인 채널을 공유해보세요.</p>
+                <%= link_to "커뮤니티 참여하기", community_posts_path, 
+                           class: "bg-white text-blue-600 px-8 py-3 rounded-md font-medium hover:bg-gray-100 mr-4" %>
+            </div>
+            
+            <% if user_signed_in? %>
+                <div class="bg-green-600 rounded-lg text-white text-center py-8">
+                    <h2 class="text-2xl font-bold mb-4">자녀의 YouTube 시청을 관리하고 싶으신가요?</h2>
+                    <p class="text-green-100 mb-6">안전한 채널 관리와 시청 통계를 확인해보세요.</p>
+                    <%= link_to "부모 대시보드로 이동", parent_dashboard_index_path, 
+                               class: "bg-white text-green-600 px-8 py-3 rounded-md font-medium hover:bg-gray-100" %>
+                </div>
+            <% end %>
+        </div>
+    </main>

@@ -1,0 +1,304 @@
+<% content_for :title, @community_post.title %>
+
+<div class="min-h-screen bg-gray-50">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Breadcrumb -->
+    <nav class="flex mb-6" aria-label="Breadcrumb">
+      <ol class="flex items-center space-x-2">
+        <li>
+          <%= link_to community_posts_path, class: "text-gray-500 hover:text-gray-700" do %>
+            커뮤니티
+          <% end %>
+        </li>
+        <li>
+          <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+          </svg>
+        </li>
+        <li class="text-gray-900 truncate max-w-xs">
+          <%= truncate(@community_post.title, length: 30) %>
+        </li>
+      </ol>
+    </nav>
+
+    <!-- Post Content -->
+    <article class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
+      <!-- Post Header -->
+      <div class="px-6 py-4 border-b border-gray-200">
+        <div class="flex items-start justify-between">
+          <div class="flex-1">
+            <!-- Category Badge -->
+            <% if @community_post.category.present? %>
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium mb-3
+                           <%= case @community_post.category
+                               when 'question'
+                                 'bg-blue-100 text-blue-800'
+                               when 'recommendation'
+                                 'bg-green-100 text-green-800'
+                               when 'tip'
+                                 'bg-yellow-100 text-yellow-800'
+                               when 'experience'
+                                 'bg-purple-100 text-purple-800'
+                               when 'discussion'
+                                 'bg-gray-100 text-gray-800'
+                               else
+                                 'bg-gray-100 text-gray-800'
+                               end %>">
+                <%= case @community_post.category
+                    when 'question' then '질문과 답변'
+                    when 'recommendation' then '채널 추천'
+                    when 'tip' then '육아 꿀팁'
+                    when 'experience' then '학습 경험'
+                    when 'discussion' then '자유 토론'
+                    else @community_post.category
+                    end %>
+              </span>
+            <% end %>
+
+            <!-- Post Title -->
+            <h1 class="text-2xl font-bold text-gray-900 mb-4"><%= @community_post.title %></h1>
+
+            <!-- Post Meta -->
+            <div class="flex items-center space-x-4 text-sm text-gray-500">
+              <div class="flex items-center">
+                <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-2">
+                  <span class="text-blue-600 font-medium text-xs">
+                    <%= @community_post.user&.name&.first&.upcase || 'U' %>
+                  </span>
+                </div>
+                <span><%= @community_post.user&.name || '익명' %></span>
+              </div>
+
+              <span>•</span>
+              <span><%= @community_post.created_at.strftime('%Y년 %m월 %d일') %></span>
+
+              <span>•</span>
+              <div class="flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+                <%= @community_post.views_count || 0 %>
+              </div>
+
+              <span>•</span>
+              <div class="flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-3.582 8-8 8a8.13 8.13 0 01-3.9-.96L3 20l1.9-6.1A8.13 8.13 0 013 12a8 8 0 018-8 8 8 0 018 8z"/>
+                </svg>
+                댓글 <%= @comments.count %>
+              </div>
+            </div>
+
+            <!-- Related Channel -->
+            <% if @community_post.channel.present? %>
+              <div class="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <div class="flex items-center space-x-3">
+                  <img class="w-10 h-10 rounded-full object-cover" 
+                       src="<%= @community_post.channel.thumbnail_url.present? ? @community_post.channel.thumbnail_url : '/placeholder-channel.png' %>" 
+                       alt="<%= @community_post.channel.name %>">
+                  <div>
+                    <p class="text-sm font-medium text-blue-900">관련 채널</p>
+                    <%= link_to @community_post.channel.name, channel_path(@community_post.channel), 
+                                class: "text-blue-700 hover:text-blue-800 font-medium" %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+
+          <!-- Action Buttons -->
+          <% if current_user && (current_user == @community_post.user || current_user.admin?) %>
+            <div class="flex space-x-2 ml-4">
+              <%= link_to edit_community_post_path(@community_post), 
+                          class: "text-gray-600 hover:text-gray-800 p-2" do %>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              <% end %>
+              
+              <%= link_to community_post_path(@community_post), method: :delete, 
+                          data: { confirm: '정말 삭제하시겠습니까?' },
+                          class: "text-red-600 hover:text-red-800 p-2" do %>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Post Content -->
+      <div class="px-6 py-6">
+        <div class="prose max-w-none text-gray-700 leading-relaxed">
+          <%= simple_format(@community_post.content) %>
+        </div>
+      </div>
+
+      <!-- Post Footer -->
+      <div class="px-6 py-4 border-t border-gray-200 bg-gray-50">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-4">
+            <span class="text-sm text-gray-500">이 글이 도움이 되었나요?</span>
+            <button class="flex items-center space-x-1 text-sm text-gray-600 hover:text-blue-600 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/>
+              </svg>
+              <span>도움됨</span>
+            </button>
+          </div>
+
+          <div class="flex items-center space-x-2">
+            <button class="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+              <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"/>
+              </svg>
+              공유
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Comments Section -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+      <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-medium text-gray-900">
+          댓글 <%= @comments.count %>개
+        </h2>
+      </div>
+
+      <!-- Comment Form -->
+      <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+        <%= form_with(model: [@community_post, @comment], local: true) do |form| %>
+          <div class="flex space-x-3">
+            <div class="flex-shrink-0">
+              <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                <span class="text-blue-600 font-medium text-xs">
+                  <%= current_user&.name&.first&.upcase || 'U' %>
+                </span>
+              </div>
+            </div>
+            
+            <div class="flex-1">
+              <%= form.text_area :content, 
+                                 rows: 3,
+                                 class: "w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500 resize-none",
+                                 placeholder: "댓글을 작성해주세요..." %>
+              
+              <div class="mt-3 flex justify-between items-center">
+                <p class="text-sm text-gray-500">
+                  정중하고 건설적인 댓글을 작성해주세요
+                </p>
+                <%= form.submit "댓글 작성", 
+                                class: "bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors text-sm font-medium" %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Comments List -->
+      <div class="divide-y divide-gray-200">
+        <% if @comments.any? %>
+          <% @comments.each do |comment| %>
+            <div class="px-6 py-4">
+              <div class="flex space-x-3">
+                <div class="flex-shrink-0">
+                  <div class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
+                    <span class="text-gray-600 font-medium text-xs">
+                      <%= comment.user&.name&.first&.upcase || 'U' %>
+                    </span>
+                  </div>
+                </div>
+                
+                <div class="flex-1">
+                  <div class="flex items-center space-x-2 mb-1">
+                    <span class="text-sm font-medium text-gray-900">
+                      <%= comment.user&.name || '익명' %>
+                    </span>
+                    <span class="text-sm text-gray-500">
+                      <%= time_ago_in_words(comment.created_at) %> 전
+                    </span>
+                    
+                    <% if current_user && (current_user == comment.user || current_user.admin?) %>
+                      <div class="flex space-x-1">
+                        <%= link_to "수정", edit_community_post_comment_path(@community_post, comment), 
+                                    class: "text-xs text-gray-500 hover:text-blue-600" %>
+                        <%= link_to "삭제", community_post_comment_path(@community_post, comment), 
+                                    method: :delete,
+                                    data: { confirm: '댓글을 삭제하시겠습니까?' },
+                                    class: "text-xs text-gray-500 hover:text-red-600" %>
+                      </div>
+                    <% end %>
+                  </div>
+                  
+                  <div class="text-gray-700 text-sm leading-relaxed">
+                    <%= simple_format(comment.content) %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        <% else %>
+          <div class="px-6 py-12 text-center">
+            <svg class="mx-auto h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-3.582 8-8 8a8.13 8.13 0 01-3.9-.96L3 20l1.9-6.1A8.13 8.13 0 013 12a8 8 0 018-8 8 8 0 018 8z"/>
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900">아직 댓글이 없습니다</h3>
+            <p class="mt-1 text-sm text-gray-500">첫 번째 댓글을 작성해보세요!</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Related Posts -->
+    <% if @related_posts.any? %>
+      <div class="mt-8 bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">관련 글</h3>
+        <div class="space-y-3">
+          <% @related_posts.each do |post| %>
+            <div class="flex items-start space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors">
+              <% if post.category.present? %>
+                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium
+                             <%= case post.category
+                                 when 'question'
+                                   'bg-blue-100 text-blue-800'
+                                 when 'recommendation'
+                                   'bg-green-100 text-green-800'
+                                 when 'tip'
+                                   'bg-yellow-100 text-yellow-800'
+                                 when 'experience'
+                                   'bg-purple-100 text-purple-800'
+                                 when 'discussion'
+                                   'bg-gray-100 text-gray-800'
+                                 else
+                                   'bg-gray-100 text-gray-800'
+                                 end %>">
+                  <%= case post.category
+                      when 'question' then '질문'
+                      when 'recommendation' then '추천'
+                      when 'tip' then '꿀팁'
+                      when 'experience' then '경험'
+                      when 'discussion' then '토론'
+                      else post.category
+                      end %>
+                </span>
+              <% end %>
+              
+              <div class="flex-1">
+                <h4 class="text-sm font-medium text-gray-900 hover:text-blue-600">
+                  <%= link_to post.title, community_post_path(post) %>
+                </h4>
+                <p class="text-xs text-gray-500 mt-1">
+                  <%= post.user&.name || '익명' %> • <%= time_ago_in_words(post.created_at) %> 전
+                </p>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

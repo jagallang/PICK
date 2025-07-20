@@ -1,0 +1,406 @@
+<% content_for :title, "#{@channel.name} - PICK" %>
+
+<style>
+  .channel-header {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+  }
+  
+  .channel-main-info {
+    display: flex;
+    gap: 2rem;
+    align-items: start;
+    margin-bottom: 2rem;
+  }
+  
+  .channel-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 60px;
+    background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 3rem;
+    flex-shrink: 0;
+  }
+  
+  .channel-details h1 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-color);
+  }
+  
+  .channel-status {
+    display: inline-block;
+    padding: 0.3rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+  }
+  
+  .status-approved {
+    background: #4CAF50;
+    color: white;
+  }
+  
+  .channel-categories {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  
+  .category-tag {
+    background: var(--secondary-color);
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    text-decoration: none;
+  }
+  
+  .channel-stats {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 1rem;
+  }
+  
+  .stat-item {
+    text-align: center;
+  }
+  
+  .stat-number {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--primary-color);
+  }
+  
+  .stat-label {
+    font-size: 0.8rem;
+    color: #666;
+  }
+  
+  .channel-description {
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+  
+  .action-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  
+  .content-sections {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+  }
+  
+  .analysis-section, .videos-section, .reviews-section {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+  }
+  
+  .section-title {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    color: var(--text-color);
+    border-bottom: 2px solid var(--accent-color);
+    padding-bottom: 0.5rem;
+  }
+  
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  
+  .score-item {
+    text-align: center;
+    padding: 1rem;
+    background: var(--bg-color);
+    border-radius: 10px;
+  }
+  
+  .score-value {
+    display: block;
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--primary-color);
+  }
+  
+  .score-label {
+    font-size: 0.8rem;
+    color: #666;
+  }
+  
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  
+  .video-card {
+    text-decoration: none;
+    color: inherit;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg-color);
+    transition: transform 0.3s;
+  }
+  
+  .video-card:hover {
+    transform: translateY(-2px);
+  }
+  
+  .video-thumbnail {
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    font-size: 1.5rem;
+  }
+  
+  .video-info {
+    padding: 0.8rem;
+  }
+  
+  .video-title {
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 0.3rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  .video-meta {
+    font-size: 0.7rem;
+    color: #666;
+  }
+  
+  .review-item {
+    border-bottom: 1px solid #eee;
+    padding: 1rem 0;
+  }
+  
+  .review-item:last-child {
+    border-bottom: none;
+  }
+  
+  .review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+  
+  .reviewer-name {
+    font-weight: 500;
+  }
+  
+  .review-rating {
+    color: var(--primary-color);
+  }
+  
+  .review-content {
+    color: #666;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  
+  .quick-info {
+    background: var(--accent-color);
+    padding: 1rem;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+  }
+  
+  .age-range {
+    font-weight: bold;
+    color: var(--text-color);
+  }
+</style>
+
+<div class="channel-header">
+  <div class="channel-main-info">
+    <div class="channel-avatar">
+      <% if @channel.thumbnail_url.present? %>
+        <%= image_tag @channel.thumbnail_url, alt: @channel.name, style: "width: 100%; height: 100%; border-radius: 50%; object-fit: cover;" %>
+      <% else %>
+        📺
+      <% end %>
+    </div>
+    
+    <div class="channel-details">
+      <h1><%= @channel.name %></h1>
+      
+      <span class="channel-status status-<%= @channel.status %>">
+        <%= @channel.status == 'approved' ? '✅ 검증 완료' : @channel.status.humanize %>
+      </span>
+      
+      <div class="channel-categories">
+        <% @channel.categories.each do |category| %>
+          <%= link_to category.name, category_path(category), class: "category-tag" %>
+        <% end %>
+      </div>
+      
+      <div class="channel-stats">
+        <div class="stat-item">
+          <span class="stat-number"><%= number_with_delimiter(@channel.subscriber_count || 0) %></span>
+          <span class="stat-label">구독자</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number"><%= @channel.videos.count %></span>
+          <span class="stat-label">영상</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number"><%= @channel.reviews.count %></span>
+          <span class="stat-label">리뷰</span>
+        </div>
+        <% if @channel.average_rating %>
+          <div class="stat-item">
+            <span class="stat-number"><%= @channel.average_rating.round(1) %></span>
+            <span class="stat-label">평점</span>
+          </div>
+        <% end %>
+      </div>
+      
+      <p class="channel-description"><%= simple_format(@channel.description) %></p>
+    </div>
+  </div>
+  
+  <div class="action-buttons">
+    <% if @channel.youtube_channel_id %>
+      <%= link_to "유튜브에서 보기", "https://youtube.com/channel/#{@channel.youtube_channel_id}", 
+          target: "_blank", class: "btn btn-primary" %>
+    <% end %>
+    
+    <% if user_signed_in? %>
+      <% if @user_review %>
+        <%= link_to "내 리뷰 수정", "#", class: "btn btn-secondary" %>
+      <% else %>
+        <%= link_to "리뷰 작성", "#", class: "btn btn-secondary" %>
+      <% end %>
+    <% end %>
+    
+    <%= link_to "영상 목록", videos_channel_path(@channel), class: "btn btn-secondary" %>
+  </div>
+</div>
+
+<div class="content-sections">
+  <div class="main-content">
+    <!-- 분석 정보 -->
+    <% if @analysis %>
+      <div class="analysis-section">
+        <h2 class="section-title">📊 전문가 분석</h2>
+        
+        <div class="score-grid">
+          <div class="score-item">
+            <span class="score-value"><%= (@analysis.educational_score * 20).round %></span>
+            <span class="score-label">교육성</span>
+          </div>
+          <div class="score-item">
+            <span class="score-value"><%= (@analysis.safety_score * 20).round %></span>
+            <span class="score-label">안전성</span>
+          </div>
+          <div class="score-item">
+            <span class="score-value"><%= (@analysis.engagement_score * 20).round %></span>
+            <span class="score-label">흥미도</span>
+          </div>
+        </div>
+        
+        <p><strong>분석 의견:</strong> <%= @analysis.analysis_data&.dig('summary') || '아직 분석이 완료되지 않았습니다.' %></p>
+        
+        <%= link_to "상세 분석 보기", analysis_channel_path(@channel), class: "btn btn-primary" %>
+      </div>
+    <% end %>
+    
+    <!-- 최신 영상 -->
+    <div class="videos-section">
+      <h2 class="section-title">🎥 최신 영상</h2>
+      
+      <% if @latest_videos.any? %>
+        <div class="video-grid">
+          <% @latest_videos.each do |video| %>
+            <a href="https://youtube.com/watch?v=<%= video.youtube_video_id %>" target="_blank" class="video-card">
+              <div class="video-thumbnail">
+                <% if video.thumbnail_url %>
+                  <%= image_tag video.thumbnail_url, alt: video.title, style: "width: 100%; height: 100%; object-fit: cover;" %>
+                <% else %>
+                  🎬
+                <% end %>
+              </div>
+              <div class="video-info">
+                <h4 class="video-title"><%= video.title %></h4>
+                <div class="video-meta">
+                  <%= video.formatted_duration %> • 
+                  <%= time_ago_in_words(video.published_at) %>전
+                </div>
+              </div>
+            </a>
+          <% end %>
+        </div>
+        
+        <%= link_to "모든 영상 보기", videos_channel_path(@channel), class: "btn btn-secondary" %>
+      <% else %>
+        <p>등록된 영상이 없습니다.</p>
+      <% end %>
+    </div>
+  </div>
+  
+  <div class="sidebar">
+    <!-- 빠른 정보 -->
+    <div class="quick-info">
+      <h3>🎯 빠른 정보</h3>
+      <p><strong>언어:</strong> <%= @channel.language&.humanize || '한국어' %></p>
+      <p><strong>권장 연령:</strong> 
+        <span class="age-range">
+          <%= @channel.target_age_min %>세 - <%= @channel.target_age_max %>세
+        </span>
+      </p>
+      <p><strong>업데이트:</strong> <%= @channel.last_video_at&.strftime('%Y.%m.%d') || '미확인' %></p>
+    </div>
+    
+    <!-- 최근 리뷰 -->
+    <div class="reviews-section">
+      <h3 class="section-title">💬 최근 리뷰</h3>
+      
+      <% if @reviews.any? %>
+        <% @reviews.each do |review| %>
+          <div class="review-item">
+            <div class="review-header">
+              <span class="reviewer-name"><%= review.user.display_name %></span>
+              <span class="review-rating">⭐ <%= review.educational_score %></span>
+            </div>
+            <p class="review-content"><%= truncate(review.content, length: 100) %></p>
+          </div>
+        <% end %>
+        
+        <%= link_to "모든 리뷰 보기", "#", class: "btn btn-secondary" %>
+      <% else %>
+        <p>아직 리뷰가 없습니다.</p>
+        <% if user_signed_in? %>
+          <%= link_to "첫 리뷰 작성하기", "#", class: "btn btn-primary" %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>
