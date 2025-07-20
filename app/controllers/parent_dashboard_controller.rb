@@ -416,4 +416,137 @@ class ParentDashboardController < ApplicationController
       '기타'
     end
   end
+  
+  # API endpoints for Chrome Extension
+  
+  # Get channel filter lists
+  def api_channel_filter_list
+    return render json: { error: 'Child not found' }, status: 404 unless @child
+    
+    allowed_channels = @child.allowed_channels.pluck(:channel_youtube_id)
+    blocked_channels = @child.blocked_channels.pluck(:channel_youtube_id)
+    
+    # Get recommended channels (channels with 5-star reviews from parents)
+    recommended_channels = Channel.joins(:reviews)
+                                 .where(reviews: { rating: 5, user_id: current_user.id })
+                                 .pluck(:youtube_channel_id)
+    
+    # Get recommended videos
+    recommended_videos = get_recommended_videos_for_api(recommended_channels)
+    
+    render json: {
+      allowed_channels: allowed_channels,
+      blocked_channels: blocked_channels,
+      recommended_channels: recommended_channels,
+      recommended_videos: recommended_videos
+    }
+  end
+  
+  # Get recommended content
+  def api_recommended_content
+    return render json: { error: 'Child not found' }, status: 404 unless @child
+    
+    # Get recommended channels
+    recommended_channels = Channel.joins(:reviews)
+                                 .where(reviews: { rating: 5, user_id: current_user.id })
+                                 .pluck(:youtube_channel_id)
+    
+    # Get videos from recommended channels
+    videos = get_recommended_videos_for_api(recommended_channels, limit: 10)
+    
+    render json: {
+      videos: videos
+    }
+  end
+  
+  # Check if channel is allowed
+  def api_check_channel
+    return render json: { error: 'Child not found' }, status: 404 unless @child
+    
+    channel_id = params[:channel_id]
+    
+    # Check if blocked
+    if @child.blocked_channels.exists?(channel_youtube_id: channel_id)
+      return render json: { allowed: false, reason: 'blocked' }
+    end
+    
+    # Check if in allowed list
+    if @child.allowed_channels.exists?(channel_youtube_id: channel_id)
+      return render json: { allowed: true }
+    end
+    
+    # If whitelist mode and not in allowed list
+    if @child.allowed_channels.any?
+      return render json: { allowed: false, reason: 'not_whitelisted' }
+    end
+    
+    # Default: allowed if not blocked and no whitelist
+    render json: { allowed: true }
+  end
+  
+  # Handle approval requests
+  def api_approval_request
+    return render json: { error: 'Child not found' }, status: 404 unless @child
+    
+    # Log approval request
+    Rails.logger.info "Approval request: Child #{@child.name} wants to watch video #{params[:video_id]} from channel #{params[:channel_id]}"
+    
+    # Here you could:
+    # - Send email notification to parent
+    # - Create an ApprovalRequest record
+    # - Send push notification
+    
+    render json: { status: 'request_sent' }
+  end
+  
+  # Report watching activity
+  def api_report_watch
+    return render json: { error: 'Child not found' }, status: 404 unless @child
+    
+    # Create watch history record
+    watch_history = @child.watch_histories.build(
+      youtube_video_id: params[:video_id],
+      channel_id: params[:channel_id],
+      watched_at: Time.current
+    )
+    
+    if watch_history.save
+      render json: { status: 'success' }
+    else
+      render json: { error: 'Failed to record watch history' }, status: 422
+    end
+  end
+  
+  private
+  
+  def get_recommended_videos_for_api(channel_ids, limit: 5)
+    return [] if channel_ids.empty?
+    
+    # Get recent videos from recommended channels
+    videos = []
+    
+    begin
+      youtube_service = YoutubeApiService.new
+      
+      channel_ids.each do |channel_id|
+        channel_videos = youtube_service.get_channel_videos(channel_id, max_results: 2)
+        
+        channel_videos.each do |video|
+          videos << {
+            video_id: video[:video_id],
+            title: video[:title],
+            thumbnail: video[:thumbnail_url],
+            channel_name: video[:channel_title],
+            channel_id: channel_id
+          }
+        end
+        
+        break if videos.size >= limit
+      end
+    rescue => e
+      Rails.logger.error "Error fetching recommended videos: #{e.message}"
+    end
+    
+    videos.first(limit)
+  end
 end

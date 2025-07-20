@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_07_20_090702) do
+ActiveRecord::Schema[8.0].define(version: 2025_07_20_144727) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -182,6 +182,11 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_20_090702) do
     t.boolean "enabled"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "daily_limit", default: 120
+    t.boolean "notifications_enabled", default: true
+    t.boolean "strict_mode", default: false
+    t.time "allowed_time_start"
+    t.time "allowed_time_end"
     t.index ["child_id"], name: "index_viewing_rules_on_child_id"
   end
 

@@ -1,0 +1,421 @@
+<!-- 메인 대시보드 -->
+<div class="dashboard-container">
+  <!-- 요약 통계 -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value" id="todayWatched"><%= @today_stats[:watched_minutes] || 0 %></div>
+      <div class="stat-label">오늘 시청 (분)</div>
+      <div class="stat-change positive">어제보다 -5분</div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-value" id="dailyLimit"><%= @today_stats[:daily_limit] || 120 %></div>
+      <div class="stat-label">일일 제한 (분)</div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-value" id="videosWatched"><%= @today_stats[:videos_watched] || 0 %></div>
+      <div class="stat-label">시청한 영상</div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-value" id="uniqueChannels"><%= @today_stats[:unique_channels] || 0 %></div>
+      <div class="stat-label">시청한 채널</div>
+    </div>
+  </div>
+
+  <!-- 시청 진행률 -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">오늘의 시청 현황</h3>
+      <p class="card-subtitle">일일 제한까지 <span id="remainingTime"><%= (@today_stats[:daily_limit] || 120) - (@today_stats[:watched_minutes] || 0) %></span>분 남음</p>
+    </div>
+    <div class="card-body">
+      <div class="progress-container">
+        <div class="progress-info">
+          <span>진행률</span>
+          <span id="progressPercentage"><%= @today_stats[:completion_percentage] || 0 %>%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="mainProgressFill" style="width: <%= @today_stats[:completion_percentage] || 0 %>%"></div>
+        </div>
+      </div>
+      
+      <!-- 시간대별 시청 패턴 -->
+      <div class="time-pattern">
+        <h4 style="margin: 20px 0 10px 0; font-size: 16px;">시간대별 시청 패턴</h4>
+        <div class="time-bars">
+          <% (0..23).each do |hour| %>
+            <div class="time-bar" data-hour="<%= hour %>">
+              <div class="time-bar-fill" style="height: <%= rand(0..100) %>%"></div>
+              <div class="time-label"><%= hour %></div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 실시간 상태 -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">실시간 모니터링</h3>
+      <p class="card-subtitle">현재 자녀의 YouTube 활동 상태</p>
+    </div>
+    <div class="card-body">
+      <div class="current-activity" id="currentActivity">
+        <div class="activity-status">
+          <div class="status-indicator-large">
+            <div class="status-dot-large" id="mainStatusDot"></div>
+            <div class="status-info">
+              <div class="status-title" id="activityTitle">대기 중</div>
+              <div class="status-description" id="activityDescription">현재 YouTube를 시청하지 않고 있습니다</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="quick-actions">
+          <button class="btn btn-danger btn-small" onclick="emergencyStop()">
+            ⏹️ 긴급 정지
+          </button>
+          <button class="btn btn-secondary btn-small" onclick="openMonitorPage()">
+            📺 실시간 보기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 최근 활동 -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">최근 활동</h3>
+      <p class="card-subtitle">지난 24시간 동안의 활동 기록</p>
+    </div>
+    <div class="card-body">
+      <div class="activity-timeline" id="recentActivities">
+        <% if @recent_activities.any? %>
+          <% @recent_activities.each do |activity| %>
+            <div class="activity-item" data-type="<%= activity[:type] %>">
+              <div class="activity-content">
+                <strong><%= activity[:title] %></strong>
+                <% if activity[:channel] %>
+                  <span class="activity-channel">- <%= activity[:channel] %></span>
+                <% end %>
+                <% if activity[:duration] %>
+                  <span class="activity-duration">(<%= activity[:duration] / 60 %>분)</span>
+                <% end %>
+              </div>
+              <div class="activity-time">
+                <%= time_ago_in_words(activity[:time]) %> 전
+              </div>
+            </div>
+          <% end %>
+        <% else %>
+          <div class="no-activity">
+            <div style="text-align: center; padding: 40px; color: #8e8e93;">
+              <div style="font-size: 48px; margin-bottom: 16px;">📋</div>
+              <div style="font-size: 16px; margin-bottom: 8px;">최근 활동이 없습니다</div>
+              <div style="font-size: 14px;">자녀가 YouTube를 시청하면 여기에 기록됩니다</div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- 빠른 설정 -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">빠른 설정</h3>
+    </div>
+    <div class="card-body">
+      <div class="toggle-container">
+        <div class="toggle-info">
+          <div class="toggle-title">자녀 보호 모드</div>
+          <div class="toggle-description">YouTube에서 실시간 모니터링 및 필터링</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="childModeToggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      
+      <div class="toggle-container">
+        <div class="toggle-info">
+          <div class="toggle-title">실시간 알림</div>
+          <div class="toggle-description">차단된 콘텐츠 접근 시 즉시 알림</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="notificationToggle" <%= 'checked' if @settings[:notifications_enabled] %>>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">일일 시청 제한 (분)</label>
+        <input type="range" class="form-input" id="dailyLimitSlider" min="30" max="480" step="30" value="<%= @settings[:daily_limit] || 120 %>">
+        <div class="range-value"><span id="dailyLimitValue"><%= @settings[:daily_limit] || 120 %></span>분</div>
+      </div>
+      
+      <div style="margin-top: 20px;">
+        <button class="btn btn-primary" onclick="openFullSettings()">
+          ⚙️ 전체 설정 보기
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .time-bars {
+    display: flex;
+    align-items: end;
+    gap: 2px;
+    height: 60px;
+    margin: 10px 0;
+  }
+  
+  .time-bar {
+    flex: 1;
+    height: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+  }
+  
+  .time-bar-fill {
+    background: linear-gradient(to top, #667eea, #764ba2);
+    border-radius: 2px 2px 0 0;
+    min-height: 2px;
+    transition: height 0.3s ease;
+  }
+  
+  .time-label {
+    font-size: 10px;
+    text-align: center;
+    margin-top: 4px;
+    color: #8e8e93;
+  }
+  
+  .status-indicator-large {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+  
+  .status-dot-large {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #9E9E9E;
+  }
+  
+  .status-dot-large.active {
+    background: #4CAF50;
+    animation: pulse 2s infinite;
+  }
+  
+  .status-info {
+    flex: 1;
+  }
+  
+  .status-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  
+  .status-description {
+    color: #6e6e73;
+    font-size: 14px;
+  }
+  
+  .quick-actions {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .range-value {
+    text-align: center;
+    margin-top: 10px;
+    font-weight: 600;
+    color: #667eea;
+  }
+  
+  .activity-channel {
+    color: #667eea;
+  }
+  
+  .activity-duration {
+    color: #8e8e93;
+    font-size: 12px;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    initializeDashboard();
+  });
+
+  function initializeDashboard() {
+    // 토글 이벤트 리스너
+    document.getElementById('childModeToggle').addEventListener('change', function() {
+      updateSetting('child_mode', this.checked);
+    });
+    
+    document.getElementById('notificationToggle').addEventListener('change', function() {
+      updateSetting('notifications', this.checked);
+    });
+    
+    // 슬라이더 이벤트 리스너
+    const dailyLimitSlider = document.getElementById('dailyLimitSlider');
+    const dailyLimitValue = document.getElementById('dailyLimitValue');
+    
+    dailyLimitSlider.addEventListener('input', function() {
+      dailyLimitValue.textContent = this.value;
+    });
+    
+    dailyLimitSlider.addEventListener('change', function() {
+      updateSetting('daily_limit', this.value);
+    });
+  }
+
+  function updateSetting(type, value) {
+    fetch('<%= kids_app_update_settings_path %>', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
+      },
+      body: JSON.stringify({
+        setting_type: type,
+        value: value
+      })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        showToast('설정이 저장되었습니다');
+      } else {
+        showToast('설정 저장에 실패했습니다', 'error');
+      }
+    })
+    .catch(error => {
+      showToast('네트워크 오류가 발생했습니다', 'error');
+    });
+  }
+
+  function emergencyStop() {
+    if (confirm('자녀 보호 모드를 즉시 비활성화하시겠습니까?\n현재 시청 중인 YouTube가 있다면 즉시 차단됩니다.')) {
+      showLoading();
+      
+      fetch('<%= kids_app_update_settings_path %>', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
+        },
+        body: JSON.stringify({
+          setting_type: 'emergency_stop',
+          value: true
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          showToast('자녀 보호 모드가 비활성화되었습니다', 'warning');
+          document.getElementById('childModeToggle').checked = false;
+          updateActivityStatus('inactive');
+        }
+      })
+      .finally(() => {
+        hideLoading();
+      });
+    }
+  }
+
+  function openMonitorPage() {
+    window.location.href = '<%= kids_app_monitor_path %>';
+  }
+
+  function openFullSettings() {
+    window.location.href = '<%= kids_app_settings_path %>';
+  }
+
+  function updateActivityStatus(status) {
+    const statusDot = document.getElementById('mainStatusDot');
+    const activityTitle = document.getElementById('activityTitle');
+    const activityDescription = document.getElementById('activityDescription');
+    
+    if (status === 'active') {
+      statusDot.className = 'status-dot-large active';
+      activityTitle.textContent = '시청 중';
+      activityDescription.textContent = '현재 YouTube에서 영상을 시청하고 있습니다';
+    } else {
+      statusDot.className = 'status-dot-large';
+      activityTitle.textContent = '대기 중';
+      activityDescription.textContent = '현재 YouTube를 시청하지 않고 있습니다';
+    }
+  }
+
+  // 전역 함수로 실시간 업데이트
+  window.updatePageStats = function(data) {
+    document.getElementById('todayWatched').textContent = Math.floor(data.today_watched / 60);
+    document.getElementById('remainingTime').textContent = Math.floor((data.daily_limit - data.today_watched) / 60);
+    
+    const percentage = Math.min((data.today_watched / data.daily_limit) * 100, 100);
+    document.getElementById('progressPercentage').textContent = percentage.toFixed(0) + '%';
+    document.getElementById('mainProgressFill').style.width = percentage + '%';
+    
+    updateActivityStatus(data.current_status);
+  };
+
+  window.updateRecentActivities = function(activities) {
+    const container = document.getElementById('recentActivities');
+    
+    if (activities.length === 0) {
+      container.innerHTML = `
+        <div class="no-activity">
+          <div style="text-align: center; padding: 40px; color: #8e8e93;">
+            <div style="font-size: 48px; margin-bottom: 16px;">📋</div>
+            <div style="font-size: 16px; margin-bottom: 8px;">최근 활동이 없습니다</div>
+            <div style="font-size: 14px;">자녀가 YouTube를 시청하면 여기에 기록됩니다</div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+    
+    container.innerHTML = activities.map(activity => `
+      <div class="activity-item" data-type="${activity.type}">
+        <div class="activity-content">
+          <strong>${activity.title}</strong>
+          ${activity.channel ? `<span class="activity-channel">- ${activity.channel}</span>` : ''}
+          ${activity.duration ? `<span class="activity-duration">(${Math.floor(activity.duration / 60)}분)</span>` : ''}
+        </div>
+        <div class="activity-time">
+          ${timeAgo(activity.time)}
+        </div>
+      </div>
+    `).join('');
+  };
+
+  function timeAgo(timestamp) {
+    const now = new Date();
+    const time = new Date(timestamp);
+    const diff = now - time;
+    
+    if (diff < 60000) {
+      return '방금 전';
+    } else if (diff < 3600000) {
+      return Math.floor(diff / 60000) + '분 전';
+    } else if (diff < 86400000) {
+      return Math.floor(diff / 3600000) + '시간 전';
+    } else {
+      return Math.floor(diff / 86400000) + '일 전';
+    }
+  }
+</script>

@@ -1,4 +1,18 @@
 Rails.application.routes.draw do
+  # Kids App (자녀 보호 웹앱)
+  scope :kids_app, as: :kids_app do
+    get '/', to: 'kids_app#index', as: :index
+    get '/settings', to: 'kids_app#settings', as: :settings
+    get '/monitor', to: 'kids_app#monitor', as: :monitor
+    get '/channels', to: 'kids_app#channels', as: :channels
+    get '/stats', to: 'kids_app#stats', as: :stats
+    
+    # API endpoints
+    post '/update_settings', to: 'kids_app#update_settings', as: :update_settings
+    get '/live_data', to: 'kids_app#live_data', as: :live_data
+    post '/toggle_channel', to: 'kids_app#toggle_channel', as: :toggle_channel
+  end
+
   # Parent Dashboard
   namespace :parent_dashboard do
     get :index
@@ -16,6 +30,9 @@ Rails.application.routes.draw do
     # API endpoints for Chrome Extension
     get 'api/channel_filter_list'
     post 'api/report_watch'
+    get 'api/recommended_content'
+    post 'api/check_channel'
+    post 'api/approval_request'
   end
   
   devise_for :users
