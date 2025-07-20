@@ -82,7 +82,7 @@ gem "pg_search", "~> 2.3"
 gem "friendly_id", "~> 5.5"
 
 # YouTube Integration
-gem "google-apis-youtube_v3", "~> 0.40"
+gem "google-apis-youtube_v3", "~> 0.57"
 
 # Image Processing
 gem "image_processing", "~> 1.12"
