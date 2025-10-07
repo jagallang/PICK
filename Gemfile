@@ -74,7 +74,7 @@ gem "devise", "~> 4.9"
 gem "pundit", "~> 2.3"
 
 # Background Jobs
-gem "sidekiq", "~> 7.2"
+gem "sidekiq", "~> 8.0"
 gem "redis", "~> 5.0"
 
 # Search & Database
